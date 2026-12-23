@@ -553,13 +553,17 @@ func (cc *ClientConn) state() ClientConnState {
 			cc.maxConcurrent = cc.cc.Available() + cc.cc.InFlight()
 		}
 	}
+	limit := int64(cc.maxConcurrent)
+	if limit > math.MaxUint32 {
+		limit = math.MaxUint32
+	}
 	return ClientConnState{
 		Closed:               cc.closed,
 		Closing:              cc.closing,
 		StreamsActive:        streamsActive,
 		StreamsReserved:      cc.reserved,
 		StreamsPending:       cc.pending,
-		MaxConcurrentStreams: uint32(min(int64(cc.maxConcurrent), math.MaxUint32)),
+		MaxConcurrentStreams: uint32(limit),
 		LastIdle:             cc.lastIdle,
 	}
 }

@@ -137,7 +137,10 @@ func (f *outflow) available() (int32, bool) {
 		f.conn.flowErr = true
 		return 0, false
 	}
-	return min(int32(n), f.conn.n), true
+	if int32(n) < f.conn.n {
+		return int32(n), true
+	}
+	return f.conn.n, true
 }
 
 func (f *outflow) take(n int32) {

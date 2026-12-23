@@ -15,15 +15,15 @@
 //
 // To create HTTP/1 or HTTP/2 connections, see
 // [http.Transport.NewClientConn].
-package http2 // import "golang.org/x/net/http2"
+package http2 // import "github.com/metacubex/http/http2"
 
 import (
 	"bufio"
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"net"
-	"net/http"
 	"os"
 	"sort"
 	"strconv"

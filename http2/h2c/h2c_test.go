@@ -8,15 +8,15 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptest"
 	"io"
 	"log"
 	"net"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"golang.org/x/net/http2"
+	"github.com/metacubex/http/http2"
 )
 
 func ExampleNewHandler() {

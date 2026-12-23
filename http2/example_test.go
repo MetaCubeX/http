@@ -4,7 +4,7 @@
 
 package http2
 
-import "net/http"
+import "github.com/metacubex/http"
 
 // To configure an [http.Transport] to use HTTP/2,
 // set the [http.Transport.Protocols] field.

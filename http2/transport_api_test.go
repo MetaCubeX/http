@@ -15,10 +15,10 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptrace"
 	"io"
 	"net"
-	"net/http"
-	"net/http/httptrace"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -26,7 +26,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"golang.org/x/net/http2"
+	"github.com/metacubex/http/http2"
 )
 
 func synctestTestRoundTrip(t *testing.T, f func(t *testing.T, mode roundTripTestMode)) {

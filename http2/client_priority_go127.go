@@ -6,7 +6,7 @@
 
 package http2
 
-import "net/http"
+import "github.com/metacubex/http"
 
 func clientPriorityDisabled(s *http.Server) bool {
 	return s.DisableClientPriority

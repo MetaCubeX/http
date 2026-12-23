@@ -8,10 +8,10 @@ import (
 	"bytes"
 	"crypto/tls"
 	"flag"
+	"github.com/metacubex/http"
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"os"
 	"strings"
 	"sync"
@@ -19,7 +19,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	. "golang.org/x/net/http2"
+	. "github.com/metacubex/http/http2"
 	"golang.org/x/net/http2/hpack"
 )
 

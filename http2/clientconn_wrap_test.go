@@ -11,7 +11,7 @@ package http2_test
 
 import (
 	"errors"
-	"net/http"
+	"github.com/metacubex/http"
 	"testing"
 )
 

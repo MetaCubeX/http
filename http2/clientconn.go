@@ -6,7 +6,7 @@ package http2
 
 import (
 	"context"
-	"net/http"
+	"github.com/metacubex/http"
 )
 
 func (cc *ClientConn) RoundTrip(req *http.Request) (*http.Response, error) {

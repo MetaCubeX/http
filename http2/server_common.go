@@ -7,8 +7,8 @@ package http2
 import (
 	"context"
 	"errors"
+	"github.com/metacubex/http"
 	"net"
-	"net/http"
 	"time"
 )
 

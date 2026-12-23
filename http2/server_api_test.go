@@ -13,13 +13,13 @@ package http2_test
 import (
 	"context"
 	"crypto/tls"
-	"net/http"
-	"net/http/httptest"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptest"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	"golang.org/x/net/http2"
+	"github.com/metacubex/http/http2"
 )
 
 // TestAPIServerMaxConcurrentStreams tests the Server.MaxConcurrentStreams field.

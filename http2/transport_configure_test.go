@@ -6,12 +6,12 @@ package http2_test
 
 import (
 	"crypto/tls"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptest"
 	"io"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 
-	. "golang.org/x/net/http2"
+	. "github.com/metacubex/http/http2"
 )
 
 // TestConfigureTransportEnablesHTTP2 verifies that ConfigureTransport and

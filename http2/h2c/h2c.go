@@ -33,16 +33,16 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"net/textproto"
 	"os"
 	"strings"
 
+	"github.com/metacubex/http/http2"
 	"golang.org/x/net/http/httpguts"
-	"golang.org/x/net/http2"
 )
 
 var (

@@ -7,13 +7,13 @@ package http2
 import (
 	"bytes"
 	"fmt"
+	"github.com/metacubex/http"
 	"log"
-	"net/http"
 	"net/url"
 
+	"github.com/metacubex/http/internal/httpcommon"
 	"golang.org/x/net/http/httpguts"
 	"golang.org/x/net/http2/hpack"
-	"golang.org/x/net/internal/httpcommon"
 )
 
 // writeFramer is implemented by any type that is used to write frames.

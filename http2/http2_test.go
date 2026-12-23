@@ -8,7 +8,7 @@ import (
 	"crypto/tls"
 	"flag"
 	"fmt"
-	"net/http"
+	"github.com/metacubex/http"
 	"os"
 	"path/filepath"
 	"regexp"

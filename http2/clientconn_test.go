@@ -13,9 +13,9 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"io"
 	"net"
-	"net/http"
 	"reflect"
 	"slices"
 	"sync"
@@ -24,9 +24,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	. "golang.org/x/net/http2"
+	. "github.com/metacubex/http/http2"
+	"github.com/metacubex/http/internal/gate"
 	"golang.org/x/net/http2/hpack"
-	"golang.org/x/net/internal/gate"
 )
 
 // TestTestClientConn demonstrates usage of testClientConn.

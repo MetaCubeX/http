@@ -7,7 +7,7 @@ package http
 import (
 	"cmp"
 	"fmt"
-	"slices"
+	"golang.org/x/exp/slices"
 	"strconv"
 	"testing"
 )

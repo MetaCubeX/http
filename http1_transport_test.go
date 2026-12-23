@@ -12,9 +12,9 @@ import (
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/internal/nettest"
 	"github.com/metacubex/http/internal/synctest"
+	"golang.org/x/exp/slices"
 	"io"
 	"net"
-	"slices"
 	"sync"
 	"testing"
 )

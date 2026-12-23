@@ -19,9 +19,10 @@ import (
 	"github.com/metacubex/http/httptest"
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal/synctest"
+	"golang.org/x/exp/maps"
+	"golang.org/x/exp/slices"
 	"io"
 	"log"
-	"maps"
 	"math"
 	"math/rand"
 	"net"
@@ -30,7 +31,6 @@ import (
 	"os"
 	"reflect"
 	"runtime"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -2218,7 +2218,7 @@ func TestTransportResponseConnHeaders(t *testing.T) {
 			res := rt.response()
 			rt.wantBody([]byte("body"))
 
-			if !maps.EqualFunc(res.Header, tt.wantHeader, slices.Equal) {
+			if !maps.EqualFunc(res.Header, tt.wantHeader, slices.Equal[[]string]) {
 				t.Errorf("got Header = %q, want %q", res.Header, tt.wantHeader)
 			}
 		})

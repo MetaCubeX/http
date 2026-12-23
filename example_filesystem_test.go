@@ -8,10 +8,10 @@ package http_test
 
 import (
 	"github.com/metacubex/http"
+	"golang.org/x/exp/slices"
 	"io/fs"
 	"log"
 	"os"
-	"slices"
 	"strings"
 )
 

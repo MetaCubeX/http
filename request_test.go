@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http_test
 
 import (
@@ -18,6 +16,7 @@ import (
 	"github.com/metacubex/http"
 	. "github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
+	"golang.org/x/exp/slices"
 	"io"
 	"math"
 	"mime/multipart"
@@ -25,7 +24,6 @@ import (
 	"os"
 	"reflect"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 )

@@ -1501,6 +1501,18 @@ func (t *Transport) dialConn(ctx context.Context, cm connectMethod, isClientConn
 		http2 := unencryptedHTTP2 ||
 			(pconn.tlsState != nil && pconn.tlsState.NegotiatedProtocol == "h2")
 
+		// The HTTP/2 preface write can block after DialContext returns.
+		// Keep NewClientConn cancelable until setup has finished.
+		if isClientConn && http2 && ctx.Done() != nil {
+			nc := pconn.conn
+			stop := internal.AfterFunc(ctx, func() { nc.Close() })
+			defer func() {
+				if !stop() {
+					err = ctx.Err()
+				}
+			}()
+		}
+
 		if http2 && t.h2Transport != nil {
 			// HTTP/2, backed by internal/http2.
 			cc, err := t.http2NewClientConn(pconn.conn, isClientConn, internalStateHook)

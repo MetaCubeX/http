@@ -960,7 +960,7 @@ func (cs *clientStream) detach(respHeaderTimeout time.Duration) bool {
 	// stopCtxWatch must be assigned before detached is set: once detached
 	// is set, an abort or peer close can schedule cleanupWriteRequest
 	// (which calls stopCtxWatch) as soon as we release cc.mu.
-	cs.stopCtxWatch = context.AfterFunc(cs.ctx, func() {
+	cs.stopCtxWatch = internal.AfterFunc(cs.ctx, func() {
 		cs.abortStream(cs.ctx.Err())
 	})
 	cs.detached = true

@@ -286,7 +286,7 @@ func (t *Transport) poolReconcileEntryLocked(ent *poolEntry) {
 		// If the dial finishes, we leave it uncanceled since cancelling
 		// it can (for some user-provided DialContext functions)
 		// close the connection.
-		dialCtx, cancel := context.WithCancel(context.WithoutCancel(waiter.ctx))
+		dialCtx, cancel := context.WithCancel(internal.WithoutCancel(waiter.ctx))
 		waiter.dialed = true
 		waiter.dialCancel = cancel
 		ent.dials.pushBack(waiter)

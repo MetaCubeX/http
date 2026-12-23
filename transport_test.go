@@ -529,7 +529,7 @@ func testTransportNotReadToEndConnectionReuse(t *testing.T, mode testMode) {
 				if tc.contentLenKnown {
 					w.Header().Add("Content-Length", strconv.Itoa(tc.bodyLen))
 				}
-				w.Write(slices.Repeat([]byte("a"), tc.bodyLen))
+				w.Write(bytes.Repeat([]byte("a"), tc.bodyLen))
 			})).ts
 
 			var wg sync.WaitGroup

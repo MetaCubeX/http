@@ -2138,7 +2138,11 @@ func TestTransportResponseContentLength(t *testing.T) {
 				EndHeaders:    true,
 				BlockFragment: tc.makeHeaderBlockFragment(headers...),
 			})
-			body := slices.Repeat([]byte("a"), max(tt.wantLen, 1))
+			n := tt.wantLen
+			if n < 1 {
+				n = 1
+			}
+			body := bytes.Repeat([]byte("a"), n)
 			tc.writeData(rt.streamID(), true, body)
 
 			res := rt.response()

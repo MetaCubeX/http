@@ -11,7 +11,6 @@ import (
 	"log"
 	"os"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -390,22 +389,22 @@ var readSetCookiesTests = []struct {
 		cookies: []*Cookie{{Name: "cookie", Value: "quoted", Quoted: true, Raw: `cookie="quoted"`}},
 	},
 	{
-		header:  Header{"Set-Cookie": slices.Repeat([]string{"a="}, defaultCookieMaxNum+1)},
+		header:  Header{"Set-Cookie": repeatSlice([]string{"a="}, defaultCookieMaxNum+1)},
 		cookies: []*Cookie{},
 	},
 	{
-		header:  Header{"Set-Cookie": slices.Repeat([]string{"a="}, 10)},
+		header:  Header{"Set-Cookie": repeatSlice([]string{"a="}, 10)},
 		cookies: []*Cookie{},
 		godebug: "httpcookiemaxnum=5",
 	},
 	{
 		header:  Header{"Set-Cookie": strings.Split(strings.Repeat(";a=", defaultCookieMaxNum+1)[1:], ";")},
-		cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false, Raw: "a="}}, defaultCookieMaxNum+1),
+		cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false, Raw: "a="}}, defaultCookieMaxNum+1),
 		godebug: "httpcookiemaxnum=0",
 	},
 	{
 		header:  Header{"Set-Cookie": strings.Split(strings.Repeat(";a=", defaultCookieMaxNum+1)[1:], ";")},
-		cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false, Raw: "a="}}, defaultCookieMaxNum+1),
+		cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false, Raw: "a="}}, defaultCookieMaxNum+1),
 		godebug: fmt.Sprintf("httpcookiemaxnum=%v", defaultCookieMaxNum+1),
 	},
 
@@ -500,18 +499,18 @@ var readCookiesTests = []struct {
 		cookies: []*Cookie{},
 	},
 	{
-		header:  Header{"Cookie": slices.Repeat([]string{"a="}, 10)},
+		header:  Header{"Cookie": repeatSlice([]string{"a="}, 10)},
 		cookies: []*Cookie{},
 		godebug: "httpcookiemaxnum=5",
 	},
 	{
 		header:  Header{"Cookie": {strings.Repeat(";a=", defaultCookieMaxNum+1)[1:]}},
-		cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
+		cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
 		godebug: "httpcookiemaxnum=0",
 	},
 	{
-		header:  Header{"Cookie": slices.Repeat([]string{"a="}, defaultCookieMaxNum+1)},
-		cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
+		header:  Header{"Cookie": repeatSlice([]string{"a="}, defaultCookieMaxNum+1)},
+		cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
 		godebug: fmt.Sprintf("httpcookiemaxnum=%v", defaultCookieMaxNum+1),
 	},
 }
@@ -789,12 +788,12 @@ func TestParseCookie(t *testing.T) {
 		},
 		{
 			line:    strings.Repeat(";a=", defaultCookieMaxNum+1)[1:],
-			cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
+			cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
 			godebug: "httpcookiemaxnum=0",
 		},
 		{
 			line:    strings.Repeat(";a=", defaultCookieMaxNum+1)[1:],
-			cookies: slices.Repeat([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
+			cookies: repeatSlice([]*Cookie{{Name: "a", Value: "", Quoted: false}}, defaultCookieMaxNum+1),
 			godebug: fmt.Sprintf("httpcookiemaxnum=%v", defaultCookieMaxNum+1),
 		},
 	}
@@ -967,4 +966,12 @@ func TestParseSetCookie(t *testing.T) {
 			t.Errorf("#%d ParseSetCookie:\ngot cookie: %s\nwant cookie: %s\n", i, toJSON(gotCookie), toJSON(tt.cookie))
 		}
 	}
+}
+
+func repeatSlice[T any](values []T, n int) []T {
+	repeated := make([]T, 0, len(values)*n)
+	for i := 0; i < n; i++ {
+		repeated = append(repeated, values...)
+	}
+	return repeated
 }

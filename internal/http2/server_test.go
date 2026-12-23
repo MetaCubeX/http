@@ -5476,7 +5476,7 @@ func TestServerRFC9218Priority(t *testing.T) {
 }
 func testServerRFC9218Priority(t *testing.T) {
 	st := newServerTester(t, func(w http.ResponseWriter, r *http.Request) {
-		w.Write(slices.Repeat([]byte("a"), 16<<20))
+		w.Write(bytes.Repeat([]byte("a"), 16<<20))
 		if f, ok := w.(http.Flusher); ok {
 			f.Flush()
 		}
@@ -5528,7 +5528,7 @@ func TestServerRFC9218PriorityIgnoredWhenProxied(t *testing.T) {
 }
 func testServerRFC9218PriorityIgnoredWhenProxied(t *testing.T) {
 	st := newServerTester(t, func(w http.ResponseWriter, r *http.Request) {
-		w.Write(slices.Repeat([]byte("a"), 16<<20))
+		w.Write(bytes.Repeat([]byte("a"), 16<<20))
 		if f, ok := w.(http.Flusher); ok {
 			f.Flush()
 		}
@@ -5573,7 +5573,7 @@ func TestServerRFC9218PriorityAware(t *testing.T) {
 }
 func testServerRFC9218PriorityAware(t *testing.T) {
 	st := newServerTester(t, func(w http.ResponseWriter, r *http.Request) {
-		w.Write(slices.Repeat([]byte("a"), 16<<20))
+		w.Write(bytes.Repeat([]byte("a"), 16<<20))
 		if f, ok := w.(http.Flusher); ok {
 			f.Flush()
 		}

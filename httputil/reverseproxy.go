@@ -10,15 +10,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal/ascii"
 	"internal/godebug"
 	"internal/mediatype"
 	"io"
 	"log"
 	"maps"
 	"net"
-	"net/http"
-	"net/http/httptrace"
-	"net/http/internal/ascii"
 	"net/textproto"
 	"net/url"
 	"strings"
@@ -1027,5 +1027,5 @@ func ishex(c byte) bool {
 	return false
 }
 
-//go:linknamestd requestQueryLimits net/http.requestQueryLimits
+//go:linkname requestQueryLimits github.com/metacubex/http.requestQueryLimits
 func requestQueryLimits(req *http.Request) url.QueryLimits

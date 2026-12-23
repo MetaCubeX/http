@@ -7,7 +7,7 @@ package http2
 import (
 	"errors"
 	"fmt"
-	"net/http/internal"
+	"github.com/metacubex/http/internal"
 	"reflect"
 )
 

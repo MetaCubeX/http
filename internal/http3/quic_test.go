@@ -7,9 +7,9 @@ package http3
 import (
 	"context"
 	"crypto/tls"
+	"github.com/metacubex/http/internal/testcert"
 	"internal/nettest"
 	"net"
-	"net/http/internal/testcert"
 	"net/netip"
 	"slices"
 	"sync/atomic"

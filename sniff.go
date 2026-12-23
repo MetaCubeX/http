@@ -4,7 +4,7 @@
 
 package http
 
-import "net/http/internal"
+import "github.com/metacubex/http/internal"
 
 // DetectContentType implements the algorithm described
 // at https://mimesniff.spec.whatwg.org/ to determine the

@@ -6,10 +6,10 @@ package httptest
 
 import (
 	"bufio"
+	"github.com/metacubex/http"
 	"internal/testenv"
 	"io"
 	"net"
-	"net/http"
 	"os"
 	"regexp"
 	"strings"

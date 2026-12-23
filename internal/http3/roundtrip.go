@@ -6,12 +6,12 @@ package http3
 
 import (
 	"errors"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
+	"github.com/metacubex/http/internal/ascii"
+	"github.com/metacubex/http/internal/httpcommon"
 	"io"
-	"net/http"
-	"net/http/httptrace"
-	"net/http/internal"
-	"net/http/internal/ascii"
-	"net/http/internal/httpcommon"
 	"net/textproto"
 	"strconv"
 	"strings"

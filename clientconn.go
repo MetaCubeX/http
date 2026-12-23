@@ -8,9 +8,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http/httptrace"
 	"io"
 	"net"
-	"net/http/httptrace"
 	"net/url"
 	"sync"
 )

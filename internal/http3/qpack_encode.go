@@ -5,7 +5,7 @@
 package http3
 
 import (
-	"net/http/internal/httpcommon"
+	"github.com/metacubex/http/internal/httpcommon"
 )
 
 type qpackEncoder struct {

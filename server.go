@@ -13,6 +13,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http/internal"
 	"internal/godebug"
 	"io"
 	"log"
@@ -20,7 +21,6 @@ import (
 	"math/rand/v2"
 	"mime/multipart"
 	"net"
-	"net/http/internal"
 	"net/textproto"
 	"net/url"
 	urlpkg "net/url"
@@ -1272,7 +1272,7 @@ func relevantCaller() runtime.Frame {
 	for {
 		var more bool
 		frame, more = frames.Next()
-		if !strings.HasPrefix(frame.Function, "net/http.") {
+		if !strings.HasPrefix(frame.Function, "github.com/metacubex/http.") {
 			return frame
 		}
 		if !more {

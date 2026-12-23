@@ -10,8 +10,8 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"github.com/metacubex/http/internal/http2"
 	"net"
-	"net/http/internal/http2"
 	"time"
 
 	_ "unsafe" // for go:linkname
@@ -261,7 +261,7 @@ func (t transportConfig) HTTP2Config() http2.Config {
 // transportFromH1Transport provides a way for HTTP/2 tests to extract
 // the http2.Transport from an http.Transport.
 //
-//go:linkname transportFromH1Transport net/http/internal/http2_test.transportFromH1Transport
+//go:linkname transportFromH1Transport github.com/metacubex/http/internal/http2_test.transportFromH1Transport
 func transportFromH1Transport(t *Transport) any {
 	t.nextProtoOnce.Do(t.onceSetNextProtoDefaults)
 	return t.h2Transport

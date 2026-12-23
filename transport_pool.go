@@ -6,8 +6,8 @@ package http
 
 import (
 	"context"
-	"net/http/httptrace"
-	"net/http/internal"
+	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
 	"sync"
 	"sync/atomic"
 	"time"

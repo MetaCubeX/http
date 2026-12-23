@@ -7,15 +7,15 @@ package http2_test
 import (
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"io"
-	"net/http"
 	"reflect"
 	"strconv"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	. "net/http/internal/http2"
+	. "github.com/metacubex/http/internal/http2"
 )
 
 func TestServer_Push_Success(t *testing.T) { synctest.Test(t, testServer_Push_Success) }

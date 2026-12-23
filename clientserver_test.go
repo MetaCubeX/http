@@ -14,6 +14,10 @@ import (
 	"crypto/sha1"
 	"crypto/tls"
 	"fmt"
+	. "github.com/metacubex/http"
+	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/httputil"
 	"hash"
 	"internal/nettest"
 	internalsynctest "internal/synctest"
@@ -21,10 +25,6 @@ import (
 	"log"
 	"maps"
 	"net"
-	. "net/http"
-	"net/http/httptest"
-	"net/http/httptrace"
-	"net/http/httputil"
 	"net/netip"
 	"net/textproto"
 	"net/url"
@@ -39,7 +39,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"net/http/internal/http3"
+	"github.com/metacubex/http/internal/http3"
 )
 
 type testMode string

@@ -5,9 +5,9 @@
 package http_test
 
 import (
+	"github.com/metacubex/http"
 	"io"
 	"log"
-	"net/http"
 	"os"
 	"testing"
 	"time"

@@ -7,16 +7,16 @@ package http2_test
 import (
 	"bytes"
 	"errors"
+	"github.com/metacubex/http"
 	"internal/nettest"
 	"io"
-	"net/http"
 	"os"
 	"reflect"
 	"slices"
 	"testing"
 	"testing/synctest"
 
-	. "net/http/internal/http2"
+	. "github.com/metacubex/http/internal/http2"
 
 	"golang.org/x/net/http2/hpack"
 )

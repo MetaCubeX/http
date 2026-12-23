@@ -9,9 +9,9 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"maps"
 	"net"
-	"net/http"
 	"net/textproto"
 	"os"
 	"slices"
@@ -21,8 +21,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"net/http/internal"
-	"net/http/internal/httpcommon"
+	"github.com/metacubex/http/internal"
+	"github.com/metacubex/http/internal/httpcommon"
 
 	"golang.org/x/net/http/httpguts"
 	"golang.org/x/net/quic"

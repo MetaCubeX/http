@@ -7,8 +7,8 @@ package http2
 import (
 	"bytes"
 	"fmt"
+	"github.com/metacubex/http/internal/httpcommon"
 	"log"
-	"net/http/internal/httpcommon"
 	"net/url"
 
 	"golang.org/x/net/http/httpguts"

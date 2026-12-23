@@ -7,9 +7,9 @@ package http_test
 import (
 	"errors"
 	"fmt"
+	. "github.com/metacubex/http"
 	"internal/nettest"
 	"io"
-	. "net/http"
 	"os"
 	"sync"
 	"testing"

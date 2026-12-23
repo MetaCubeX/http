@@ -24,10 +24,10 @@ package cgi
 import (
 	"bufio"
 	"fmt"
+	"github.com/metacubex/http"
 	"io"
 	"log"
 	"net"
-	"net/http"
 	"net/textproto"
 	"net/url"
 	"os"

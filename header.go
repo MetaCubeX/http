@@ -5,8 +5,8 @@
 package http
 
 import (
+	"github.com/metacubex/http/httptrace"
 	"io"
-	"net/http/httptrace"
 	"net/textproto"
 	"slices"
 	"strings"

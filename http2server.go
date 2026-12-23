@@ -9,10 +9,10 @@ package http
 import (
 	"context"
 	"crypto/tls"
+	"github.com/metacubex/http/internal/http2"
 	"io"
 	"log"
 	"net"
-	"net/http/internal/http2"
 	"time"
 )
 

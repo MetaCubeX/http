@@ -15,13 +15,13 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal/ascii"
 	"internal/mediatype"
 	"io"
 	"maps"
 	"math"
 	"mime/multipart"
-	"net/http/httptrace"
-	"net/http/internal/ascii"
 	"net/textproto"
 	"net/url"
 	urlpkg "net/url"
@@ -1896,7 +1896,7 @@ func parseContentType(h Header, paramset []mediatype.Param) (mtype string, err e
 
 // requestQueryLimits lets ReverseProxy get at the query limits.
 //
-//go:linknamestd requestQueryLimits
+//go:linkname requestQueryLimits
 func requestQueryLimits(r *Request) url.QueryLimits {
 	if r.server != nil {
 		return r.server.queryLimits()

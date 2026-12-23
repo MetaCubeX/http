@@ -6,7 +6,7 @@
 
 package http
 
-import "net/http/internal/http2"
+import "github.com/metacubex/http/internal/http2"
 
 // net/http supports HTTP/2 by default, but this support is removed when
 // the nethttpomithttp2 build tag is set. The nethttpomithttp2server and

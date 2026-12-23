@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"net/http/internal/httpcommon"
+	"github.com/metacubex/http/internal/httpcommon"
 
 	"golang.org/x/net/http2/hpack"
 )

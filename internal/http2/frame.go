@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"net/http/internal/httpsfv"
+	"github.com/metacubex/http/internal/httpsfv"
 
 	"golang.org/x/net/http2/hpack"
 

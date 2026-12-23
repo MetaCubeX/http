@@ -14,14 +14,14 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/metacubex/http"
+	"github.com/metacubex/http/httptest"
 	"internal/nettest"
 	"io"
 	"log"
 	"maps"
 	"math"
 	"net"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"reflect"
 	"runtime"
@@ -34,9 +34,9 @@ import (
 	"time"
 	_ "unsafe" // for go:linkname
 
-	"net/http/internal/http2"
-	. "net/http/internal/http2"
-	"net/http/internal/testcert"
+	"github.com/metacubex/http/internal/http2"
+	. "github.com/metacubex/http/internal/http2"
+	"github.com/metacubex/http/internal/testcert"
 
 	"golang.org/x/net/http2/hpack"
 )

@@ -9,7 +9,7 @@ package http
 import (
 	"errors"
 	"fmt"
-	"net/http/internal/http2"
+	"github.com/metacubex/http/internal/http2"
 	"testing"
 )
 

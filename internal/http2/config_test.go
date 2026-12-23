@@ -5,12 +5,12 @@
 package http2_test
 
 import (
-	"net/http"
+	"github.com/metacubex/http"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	. "net/http/internal/http2"
+	. "github.com/metacubex/http/internal/http2"
 )
 
 func TestConfigServerSettings(t *testing.T) { synctest.Test(t, testConfigServerSettings) }

@@ -7,9 +7,9 @@ package http3
 import (
 	"errors"
 	"fmt"
+	"github.com/metacubex/http"
 	"io"
 	"net"
-	"net/http"
 	"net/textproto"
 	"strings"
 	"sync"

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
 	"golang.org/x/exp/slices"
 	"math"
 	"net"
@@ -127,7 +128,7 @@ func (t transportConfig) DialFromContext(ctx context.Context, network, address s
 	if dial == nil {
 		// We're being called from a RoundTrip that did not start with an http2.Transport.
 		// Use the http.Transport's dialer.
-		return nil, errors.ErrUnsupported
+		return nil, internal.ErrUnsupported
 	}
 	return t.t.dialForRoundTrip(ctx, dial, network, address)
 }

@@ -2440,7 +2440,7 @@ func TestReverseProxyURLSanitization(t *testing.T) {
 			wantURL: "http://backend.tld/base/path",
 		}} {
 			t.Run(testproxy.name+"/"+testurl.name, func(t *testing.T) {
-				proxy := new(*testproxy.proxy)
+				proxy := *testproxy.proxy
 				var gotReq *http.Request
 				proxy.Transport = RoundTripperFunc(func(req *http.Request) (*http.Response, error) {
 					gotReq = req

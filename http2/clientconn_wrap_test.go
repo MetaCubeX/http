@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.27 && !http2legacy
+//go:build go1.25
 
 // Wrapping the HTTP/2 implementation in net/http/internal/http2:
 // Internal package hooks not available.

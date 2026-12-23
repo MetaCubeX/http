@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+//go:build go1.25
+
 // This file tests the exported, user-facing parts of Server.
 //
 // These tests verify that Server behavior is consistent when using either the

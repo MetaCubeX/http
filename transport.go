@@ -840,7 +840,8 @@ func shouldRetryRequest(retry int, canRetry bool, req *Request, err error) (shou
 		// User error.
 		return false, false
 	}
-	if e, ok := errors.AsType[internal.RetryableError](err); ok {
+	var e internal.RetryableError
+	if errors.As(err, &e) {
 		// This request was never processed by a server, and may be retried.
 		// This comes before the fresh-connection check, because this includes
 		// cases such as an HTTP/2 server sending a GOAWAY for the first batch
@@ -2534,7 +2535,8 @@ func (pc *persistConn) roundTrip(req *transportRequest) (resp *Response, err err
 				// time to see if a response shows up.
 				//
 				// See #11745.
-				if _, ok := errors.AsType[*net.OpError](err); !ok {
+				var opErr *net.OpError
+				if !errors.As(err, &opErr) {
 					pc.CloseWithError(fmt.Errorf("write error: %w", err))
 					return nil, pc.mapRoundTripError(req, startBytesWritten, err)
 				}

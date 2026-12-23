@@ -856,8 +856,8 @@ func (cr *connReader) hitReadLimit() bool        { return cr.remain <= 0 }
 // timeout errors that don't wrap os.ErrDeadlineExceeded as net package
 // connections have since Go 1.15.
 func isNetTimeoutError(err error) bool {
-	ne, ok := errors.AsType[net.Error](err)
-	return ok && ne.Timeout()
+	var ne net.Error
+	return errors.As(err, &ne) && ne.Timeout()
 }
 
 // handleReadErrorLocked is called whenever a Read from the client returns a

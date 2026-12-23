@@ -29,9 +29,10 @@ func (e externalStreamError) Error() string {
 
 func TestStreamError(t *testing.T) {
 	streamErr := http2.StreamError{StreamID: 42, Code: http2.ErrCodeProtocol}
-	extStreamErr, ok := errors.AsType[externalStreamError](streamErr)
+	var extStreamErr externalStreamError
+	ok := errors.As(streamErr, &extStreamErr)
 	if !ok {
-		t.Fatalf("errors.AsType failed")
+		t.Fatalf("errors.As failed")
 	}
 	if extStreamErr.StreamID != streamErr.StreamID {
 		t.Errorf("got StreamID %v, expected %v", extStreamErr.StreamID, streamErr.StreamID)

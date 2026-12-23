@@ -25,7 +25,6 @@ import (
 	"github.com/metacubex/http/internal/ascii"
 	"github.com/metacubex/http/internal/godebug"
 	"github.com/metacubex/http/internal/httpcommon"
-	"internal/synctest"
 	"io"
 	"log"
 	"math"
@@ -95,6 +94,9 @@ var (
 type Server struct {
 	mu          sync.Mutex
 	activeConns map[*serverConn]struct{}
+
+	// Do not share channels between servers running in different synctest bubbles.
+	errChanPool sync.Pool
 }
 
 func (s *Server) registerConn(sc *serverConn) {
@@ -117,29 +119,11 @@ func (s *Server) GracefulShutdown() {
 	}
 }
 
-// errChanPool is a pool of reusable channels for reporting the result
-// of a blocking frame write.
-//
-// The pool is not used inside synctest bubbles, since a channel created
-// in one bubble can't be used from another bubble or from outside a
-// bubble, and sync.Pool is not bubble-aware.
-var errChanPool = sync.Pool{
-	New: func() any { return make(chan error, 1) },
-}
-
-func getErrChan() chan error {
-	if synctest.IsInBubble() {
-		// Channels can't be shared across synctest bubbles.
-		// Skip the pool; allocation cost is irrelevant in tests.
-		return make(chan error, 1)
+func (sc *serverConn) getErrChan() chan error {
+	if ch, ok := sc.srv.errChanPool.Get().(chan error); ok {
+		return ch
 	}
-	return errChanPool.Get().(chan error)
-}
-
-func putErrChan(ch chan error) {
-	if !synctest.IsInBubble() {
-		errChanPool.Put(ch)
-	}
+	return make(chan error, 1)
 }
 
 func (s *Server) Configure(conf ServerConfig, tcfg *tls.Config) error {
@@ -1267,7 +1251,7 @@ var writeDataPool = sync.Pool{
 // writeDataFromHandler writes DATA response frames from a handler on
 // the given stream.
 func (sc *serverConn) writeDataFromHandler(stream *stream, data []byte, endStream bool) error {
-	ch := getErrChan()
+	ch := sc.getErrChan()
 	writeArg := writeDataPool.Get().(*writeData)
 	*writeArg = writeData{stream.id, data, endStream}
 	err := sc.writeFrameFromHandler(FrameWriteRequest{
@@ -1299,7 +1283,7 @@ func (sc *serverConn) writeDataFromHandler(stream *stream, data []byte, endStrea
 			return errStreamClosed
 		}
 	}
-	putErrChan(ch)
+	sc.srv.errChanPool.Put(ch)
 	if frameWriteDone {
 		writeDataPool.Put(writeArg)
 	}
@@ -2648,7 +2632,7 @@ func (sc *serverConn) writeHeaders(st *stream, headerData *writeResHeaders) erro
 		// waiting for this frame to be written, so an http.Flush mid-handler
 		// writes out the correct value of keys, before a handler later potentially
 		// mutates it.
-		errc = getErrChan()
+		errc = sc.getErrChan()
 	}
 	if err := sc.writeFrameFromHandler(FrameWriteRequest{
 		write:  headerData,
@@ -2660,7 +2644,7 @@ func (sc *serverConn) writeHeaders(st *stream, headerData *writeResHeaders) erro
 	if errc != nil {
 		select {
 		case err := <-errc:
-			putErrChan(errc)
+			sc.srv.errChanPool.Put(errc)
 			return err
 		case <-sc.doneServing:
 			return errClientDisconnected
@@ -3357,7 +3341,7 @@ func (w *responseWriter) Push(target, method string, header Header) error {
 		method: method,
 		url:    u,
 		header: cloneHeader(header),
-		done:   getErrChan(),
+		done:   sc.getErrChan(),
 	}
 
 	sc.beginServeSend()
@@ -3377,7 +3361,7 @@ func (w *responseWriter) Push(target, method string, header Header) error {
 	case <-st.cw:
 		return errStreamClosed
 	case err := <-msg.done:
-		putErrChan(msg.done)
+		sc.srv.errChanPool.Put(msg.done)
 		return err
 	}
 }

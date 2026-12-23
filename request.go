@@ -419,7 +419,7 @@ type Request struct {
 	server interface {
 		queryLimits() QueryLimits
 		postFormLimits() PostFormLimits
-		multipartFormLimits() multipart.FormLimits
+		multipartFormLimits() MultipartFormLimits
 		disableImplicitMultipartForm() bool
 	}
 
@@ -1607,7 +1607,7 @@ func (r *Request) ParsePostFormWithLimits(limits PostFormLimits) error {
 //
 // When maxFileMemory is non-zero, ParseMultipartForm is equivalent to:
 //
-//	ParseMultipartFormWithLimits({MaxFileMemory: maxFileMemory})
+//	ParseMultipartFormWithLimits(MultipartFormLimits{MaxFileMemory: maxFileMemory})
 //
 // (When maxFileMemory is 0, indicating no file data should be stored in memory,
 // it is equivalent to passing a MaxFileMemory limit of -1.)
@@ -1625,7 +1625,7 @@ func (r *Request) ParseMultipartForm(maxFileMemory int64) error {
 		// In FormLimits, 0 is default; we want actually zero.
 		maxFileMemory = -1
 	}
-	return r.ParseMultipartFormWithLimits({MaxFileMemory: maxFileMemory})
+	return r.ParseMultipartFormWithLimits(MultipartFormLimits{MaxFileMemory: maxFileMemory})
 }
 
 // ParseMultipartFormWithLimits is like [Request.ParseMultipartForm],
@@ -1634,7 +1634,7 @@ func (r *Request) ParseMultipartForm(maxFileMemory int64) error {
 // Zero values in the limits parameter select default limits.
 // For server requests, the default limits are specified by
 // the [Server.MultipartFormLimits] field.
-func (r *Request) ParseMultipartFormWithLimits(limits multipart.FormLimits) error {
+func (r *Request) ParseMultipartFormWithLimits(limits MultipartFormLimits) error {
 	if r.MultipartForm == multipartByReader {
 		return errors.New("http: multipart handled by MultipartReader")
 	}
@@ -1671,7 +1671,7 @@ func (r *Request) ParseMultipartFormWithLimits(limits multipart.FormLimits) erro
 		return err
 	}
 
-	f, err := mr.ReadFormWithLimits(limits)
+	f, err := readFormWithLimits(mr, limits)
 	if err != nil {
 		return err
 	}
@@ -1710,7 +1710,7 @@ func (r *Request) FormValue(key string) string {
 	case r.server != nil && r.server.disableImplicitMultipartForm():
 		r.ParseForm()
 	default:
-		r.ParseMultipartFormWithLimits({})
+		r.ParseMultipartFormWithLimits(MultipartFormLimits{})
 	}
 	if vs := r.Form[key]; len(vs) > 0 {
 		return vs[0]
@@ -1732,7 +1732,7 @@ func (r *Request) PostFormValue(key string) string {
 	case r.server != nil && r.server.disableImplicitMultipartForm():
 		r.ParseForm()
 	default:
-		r.ParseMultipartFormWithLimits({})
+		r.ParseMultipartFormWithLimits(MultipartFormLimits{})
 	}
 	if vs := r.PostForm[key]; len(vs) > 0 {
 		return vs[0]
@@ -1747,7 +1747,7 @@ func (r *Request) FormFile(key string) (multipart.File, *multipart.FileHeader, e
 		return nil, nil, errors.New("http: multipart handled by MultipartReader")
 	}
 	if r.MultipartForm == nil {
-		err := r.ParseMultipartFormWithLimits({})
+		err := r.ParseMultipartFormWithLimits(MultipartFormLimits{})
 		if err != nil {
 			return nil, nil, err
 		}

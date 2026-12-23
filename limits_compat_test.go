@@ -23,3 +23,26 @@ func TestBackportQueryLimits(t *testing.T) {
 		t.Fatalf("explicit limit: query %v, error %v", r.Query, err)
 	}
 }
+
+func TestBackportMultipartLimits(t *testing.T) {
+	const body = "--b\r\nContent-Disposition: form-data; name=\"key\"\r\n\r\nvalue\r\n--b--\r\n"
+	for _, n := range []int{-1, 0, 1} {
+		r, err := http.NewRequest("POST", "http://example.org/", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Header.Set("Content-Type", "multipart/form-data; boundary=b")
+		limits := http.MultipartFormLimits{
+			MaxMemory:           int64(n),
+			MaxFileMemory:       1,
+			MaxFileDisk:         int64(n),
+			MaxPartCount:        n,
+			MaxHeaderValueCount: n,
+		}
+		if err := r.ParseMultipartFormWithLimits(limits); err != nil {
+			t.Errorf("%+v: %v", limits, err)
+		} else if r.Form.Get("key") != "value" {
+			t.Errorf("%+v: form = %v", limits, r.Form)
+		}
+	}
+}

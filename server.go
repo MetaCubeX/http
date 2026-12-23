@@ -20,7 +20,6 @@ import (
 	"io"
 	"log"
 	"math/rand"
-	"mime/multipart"
 	"net"
 	"net/textproto"
 	"net/url"
@@ -3297,9 +3296,9 @@ type Server struct {
 	// MultipartFormLimits sets limits on the size of multipart/form-data
 	// forms parsed by Request methods such as Request.ParseMultipartForm.
 	//
-	// If zero, default limits are used as defined by multipart.FormLimits.
+	// If zero, default limits are used as defined by MultipartFormLimits.
 	// The Request.ParseMultipartFormWithLimits method overrides the server limits.
-	MultipartFormLimits multipart.FormLimits
+	MultipartFormLimits MultipartFormLimits
 
 	// TLSNextProto optionally specifies a function to take over
 	// ownership of the provided TLS connection when an ALPN
@@ -3887,10 +3886,10 @@ func (s *Server) serveHTTP(rw ResponseWriter, req *Request, disableOptionsHandle
 	handler.ServeHTTP(rw, req)
 }
 
-func (s *Server) queryLimits() QueryLimits                  { return s.QueryLimits }
-func (s *Server) postFormLimits() PostFormLimits            { return s.PostFormLimits }
-func (s *Server) multipartFormLimits() multipart.FormLimits { return s.MultipartFormLimits }
-func (s *Server) disableImplicitMultipartForm() bool        { return s.DisableImplicitMultipartForm }
+func (s *Server) queryLimits() QueryLimits                 { return s.QueryLimits }
+func (s *Server) postFormLimits() PostFormLimits           { return s.PostFormLimits }
+func (s *Server) multipartFormLimits() MultipartFormLimits { return s.MultipartFormLimits }
+func (s *Server) disableImplicitMultipartForm() bool       { return s.DisableImplicitMultipartForm }
 
 func (s *Server) protocols() Protocols {
 	if s.Protocols != nil {

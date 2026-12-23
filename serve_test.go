@@ -8623,6 +8623,7 @@ func testServerHandlerManyTrailers(t *testing.T, mode testMode) {
 }
 
 func TestServerRequestQueryLimits(t *testing.T) {
+	_, hasFormLimits := reflect.TypeOf((*multipart.Reader)(nil)).MethodByName("ReadFormWithLimits")
 	type multipartForm struct {
 		value map[string][]string
 	}
@@ -8769,7 +8770,7 @@ func TestServerRequestQueryLimits(t *testing.T) {
 		parse: func(t *testing.T, req *Request) error {
 			return req.ParseMultipartForm(32 << 20)
 		},
-		wantErr:      true,
+		wantErr:      hasFormLimits,
 		wantQuery:    url.Values{},
 		wantForm:     url.Values{},
 		wantPostForm: url.Values{},
@@ -8809,7 +8810,7 @@ func TestServerRequestQueryLimits(t *testing.T) {
 		parse: func(t *testing.T, req *Request) error {
 			return req.ParseMultipartFormWithLimits(MultipartFormLimits{MaxPartCount: 1})
 		},
-		wantErr:      true,
+		wantErr:      hasFormLimits,
 		wantQuery:    url.Values{},
 		wantForm:     url.Values{},
 		wantPostForm: url.Values{},
@@ -8973,6 +8974,12 @@ func TestServerRequestQueryLimits(t *testing.T) {
 		},
 	}} {
 		t.Run(test.name, func(t *testing.T) {
+			if !hasFormLimits && test.server != nil && test.server.MultipartFormLimits.MaxPartCount > 0 {
+				// Older readers ignore MaxPartCount and retain all submitted values.
+				test.wantMultipart = test.multipart
+				test.wantPostForm = test.multipart.value
+				test.wantForm = test.multipart.value
+			}
 			req, _ := NewRequest(test.method, "http://test.tld/", nil)
 			req.URL.RawQuery = test.query
 			if test.post != "" {

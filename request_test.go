@@ -405,8 +405,8 @@ func TestParsePostFormWithLimits(t *testing.T) {
 				Body:   body,
 			}
 			err := req.ParsePostFormWithLimits(test.limits)
-			got := req.PostForm.Clone()
-			want := test.want.Clone()
+			got := url.Values(Header(req.PostForm).Clone())
+			want := url.Values(Header(test.want).Clone())
 			abbreviate := func(s string) string {
 				if len(s) > 20 {
 					return fmt.Sprintf("(%v bytes)", len(s))

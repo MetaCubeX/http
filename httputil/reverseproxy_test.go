@@ -2299,7 +2299,7 @@ func TestReverseProxy1xx(t *testing.T) {
 			w.WriteHeader(103)
 		}
 		test.proxy.Rewrite = func(r *ProxyRequest) {
-			backendURL := url.MustParse("http://backend.tld/")
+			backendURL := mustParseURL("http://backend.tld/")
 			r.SetURL(backendURL)
 		}
 		test.frontendHandler = func(w http.ResponseWriter, req *http.Request) {
@@ -2354,7 +2354,7 @@ func TestReverseProxyCONNECT(t *testing.T) {
 			t.Errorf("unexpected call to backend")
 		}
 		test.proxy.Rewrite = func(r *ProxyRequest) {
-			backendURL := url.MustParse("http://backend.tld/")
+			backendURL := mustParseURL("http://backend.tld/")
 			r.SetURL(backendURL)
 		}
 
@@ -2374,7 +2374,7 @@ func TestReverseProxyCONNECT(t *testing.T) {
 func TestReverseProxyURLSanitization(t *testing.T) {
 	backendHost := "backend.tld"
 	inboundHost := "example.tld"
-	backendURL := url.MustParse("http://" + backendHost + "/base")
+	backendURL := mustParseURL("http://" + backendHost + "/base")
 	for _, testproxy := range []struct {
 		name     string
 		proxy    *ReverseProxy

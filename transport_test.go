@@ -1530,7 +1530,10 @@ func TestTransportHTTPSProxyHTTP2PoolPoisoning(t *testing.T) {
 		defer proxy.Close()
 
 		// Transport, configured to use the proxy and willing to use HTTP/1 and HTTP/2.
-		proxyURL := url.MustParse("https://proxy.example.tld")
+		proxyURL, err := url.Parse("https://proxy.example.tld")
+		if err != nil {
+			t.Fatal(err)
+		}
 		tr := &Transport{
 			DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
 				return li.NewConn(), nil

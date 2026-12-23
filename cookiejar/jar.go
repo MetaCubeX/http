@@ -8,7 +8,6 @@
 package cookiejar
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
@@ -16,7 +15,7 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
-	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -246,14 +245,15 @@ func (j *Jar) cookies(u *url.URL, now time.Time) (cookies []*http.Cookie) {
 
 	// sort according to RFC 6265 section 5.4 point 2: by longest
 	// path and then by earliest creation time.
-	slices.SortFunc(selected, func(a, b entry) int {
-		if r := cmp.Compare(b.Path, a.Path); r != 0 {
-			return r
+	sort.Slice(selected, func(i, j int) bool {
+		a, b := selected[i], selected[j]
+		if a.Path != b.Path {
+			return a.Path > b.Path
 		}
-		if r := a.Creation.Compare(b.Creation); r != 0 {
-			return r
+		if !a.Creation.Equal(b.Creation) {
+			return a.Creation.Before(b.Creation)
 		}
-		return cmp.Compare(a.seqNum, b.seqNum)
+		return a.seqNum < b.seqNum
 	})
 	for _, e := range selected {
 		cookies = append(cookies, &http.Cookie{Name: e.Name, Value: e.Value, Quoted: e.Quoted})

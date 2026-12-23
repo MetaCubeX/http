@@ -2,13 +2,11 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http2_test
 
 import (
+	"github.com/metacubex/http/internal/synctest"
 	"testing"
-	"testing/synctest"
 )
 
 // synctestSubtest starts a subtest and runs f in a synctest bubble within it.

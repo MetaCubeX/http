@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 // Tests for transport.go.
 //
 // More tests are in clientserver_test.go (for things testing both client & server for both
@@ -28,6 +26,7 @@ import (
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/httputil"
 	"github.com/metacubex/http/internal/nettest"
+	"github.com/metacubex/http/internal/synctest"
 	"github.com/metacubex/http/internal/testcert"
 	"go/token"
 	"io"
@@ -47,7 +46,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"testing/iotest"
-	"testing/synctest"
 	"time"
 
 	"golang.org/x/net/http/httpguts"

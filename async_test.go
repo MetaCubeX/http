@@ -2,13 +2,11 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http_test
 
 import (
 	"errors"
-	"testing/synctest"
+	"github.com/metacubex/http/internal/synctest"
 )
 
 var errStillRunning = errors.New("async op still running")

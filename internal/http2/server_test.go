@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http2_test
 
 import (
@@ -19,6 +17,7 @@ import (
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
 	"github.com/metacubex/http/internal/nettest"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"log"
 	"maps"
@@ -32,7 +31,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/synctest"
 	"time"
 	_ "unsafe" // for go:linkname
 

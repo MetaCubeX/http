@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 // Tests for client.go
 
 package http_test
@@ -18,6 +16,7 @@ import (
 	. "github.com/metacubex/http"
 	"github.com/metacubex/http/cookiejar"
 	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"log"
 	"net"
@@ -29,7 +28,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"testing/synctest"
 	"time"
 )
 

@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http_test
 
 import (
@@ -13,12 +11,12 @@ import (
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
 	"github.com/metacubex/http/internal/nettest"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
-	"testing/synctest"
 )
 
 func TestHTTP1ServerInvalidTrailers(t *testing.T) {

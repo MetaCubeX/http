@@ -2,13 +2,12 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package httptest
 
 import (
 	"bufio"
 	"github.com/metacubex/http"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"net"
 	"os"
@@ -17,7 +16,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/synctest"
 )
 
 type newServerFunc func(*testing.T, http.Handler) *Server

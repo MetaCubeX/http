@@ -2,19 +2,17 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package httpcommon
 
 import (
 	"bytes"
 	"compress/gzip"
 	"fmt"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"io/fs"
 	"strings"
 	"testing"
-	"testing/synctest"
 )
 
 // Tests that GzipReader doesn't crash on a second Read call following

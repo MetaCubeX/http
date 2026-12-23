@@ -2,19 +2,17 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 package http2_test
 
 import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"reflect"
 	"strconv"
 	"testing"
-	"testing/synctest"
 	"time"
 
 	. "github.com/metacubex/http/internal/http2"

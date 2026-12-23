@@ -24,6 +24,7 @@ import (
 	"github.com/metacubex/http/httputil"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/nettest"
+	"github.com/metacubex/http/internal/synctest"
 	"github.com/metacubex/http/internal/testcert"
 	"io"
 	"log"
@@ -44,7 +45,6 @@ import (
 	"sync/atomic"
 	"syscall"
 	"testing"
-	"testing/synctest"
 	"time"
 )
 

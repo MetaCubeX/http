@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 // Infrastructure for testing ClientConn.RoundTrip.
 // Put actual tests in transport_test.go.
 
@@ -18,13 +16,13 @@ import (
 	"github.com/metacubex/http/internal/gate"
 	. "github.com/metacubex/http/internal/http2"
 	"github.com/metacubex/http/internal/nettest"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"net"
 	"os"
 	"reflect"
 	"sync/atomic"
 	"testing"
-	"testing/synctest"
 	_ "unsafe" // for go:linkname
 
 	"golang.org/x/net/http2/hpack"

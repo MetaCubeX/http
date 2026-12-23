@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build go1.28
-
 // Reverse proxy tests.
 
 package httputil
@@ -18,6 +16,7 @@ import (
 	"github.com/metacubex/http/httptest"
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal/ascii"
+	"github.com/metacubex/http/internal/synctest"
 	"io"
 	"log"
 	"net"
@@ -31,7 +30,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/synctest"
 	"time"
 )
 

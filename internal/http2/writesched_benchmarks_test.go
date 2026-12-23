@@ -37,7 +37,7 @@ func benchmarkThroughput(b *testing.B, wsFunc func() WriteScheduler, priority Pr
 		})
 	}
 
-	for b.Loop() {
+	for i := 0; i < b.N; i++ {
 		for i := range streams {
 			streamID := uint32(i) + 1
 			ws.Push(FrameWriteRequest{
@@ -91,7 +91,7 @@ func benchmarkStreamLifetime(b *testing.B, wsFunc func() WriteScheduler, priorit
 		streams[i].flow.add(1 << 30) // arbitrary large value
 	}
 
-	for b.Loop() {
+	for i := 0; i < b.N; i++ {
 		for i := range streams {
 			streamID := uint32(i) + 1
 			ws.OpenStream(streamID, OpenStreamOptions{
@@ -158,7 +158,7 @@ func BenchmarkWriteSchedulerLifetimePriorityRFC9218NonIncremental(b *testing.B) 
 func BenchmarkWriteQueue(b *testing.B) {
 	var qp writeQueuePool
 	frameCount := 25
-	for b.Loop() {
+	for i := 0; i < b.N; i++ {
 		q := qp.get()
 		for range frameCount {
 			q.push(FrameWriteRequest{})

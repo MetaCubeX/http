@@ -3151,6 +3151,8 @@ func testZeroLengthPostAndResponse(t *testing.T, mode testMode) {
 }
 
 func TestHandlerPanicNil(t *testing.T) {
+	// The go 1.20 module default makes recover return nil for panic(nil).
+	t.Setenv("GODEBUG", os.Getenv("GODEBUG")+",panicnil=0")
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
 		testHandlerPanic(t, false, mode, nil, nil)
 	}, testNotParallel)

@@ -121,6 +121,7 @@ func runNoSynctest[T TBRun[T]](t T, f func(t T, mode testMode), opts ...any) {
 		t.Parallel()
 	}
 	for _, mode := range modes {
+		mode := mode
 		if mode == http3Mode {
 			continue
 		}

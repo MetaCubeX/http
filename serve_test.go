@@ -26,6 +26,7 @@ import (
 	"github.com/metacubex/http/internal/nettest"
 	"github.com/metacubex/http/internal/synctest"
 	"github.com/metacubex/http/internal/testcert"
+	"go/build"
 	"golang.org/x/exp/slices"
 	"io"
 	"log"
@@ -5211,6 +5212,11 @@ func testServerHandlersCanHandleH2PRI(t *testing.T, mode testMode) {
 // Issue 11207.
 func TestServerValidatesHeaders(t *testing.T) {
 	t.Parallel()
+	// Before Go 1.23, net/textproto silently discards empty header keys.
+	emptyKeyStatus := StatusBadRequest
+	if !slices.Contains(build.Default.ReleaseTags, "go1.23") {
+		emptyKeyStatus = StatusOK
+	}
 	tests := []struct {
 		header string
 		want   int
@@ -5231,7 +5237,7 @@ func TestServerValidatesHeaders(t *testing.T) {
 
 		// Empty header keys are invalid.
 		// See RFC 7230, Section 3.2.
-		{": empty key\r\n", 400},
+		{": empty key\r\n", emptyKeyStatus},
 
 		// Requests with invalid Content-Length headers should be rejected
 		// regardless of the presence of a Transfer-Encoding header.

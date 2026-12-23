@@ -16,7 +16,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
-	"internal/godebug"
+	"github.com/metacubex/http/internal/godebug"
 	"net"
 	"os"
 	"slices"

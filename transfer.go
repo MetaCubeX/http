@@ -12,7 +12,7 @@ import (
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
-	"internal/godebug"
+	"github.com/metacubex/http/internal/godebug"
 	"io"
 	"maps"
 	"math"
@@ -1179,7 +1179,6 @@ func parseContentLength(contentLength []string) (string, int64, error) {
 	// See: https://www.rfc-editor.org/info/rfc9110/#section-8.6
 	if cl == "" {
 		if httplaxcontentlength.Value() == "1" {
-			httplaxcontentlength.IncNonDefault()
 			return "", -1, nil
 		}
 		return "", 0, badStringError("invalid empty Content-Length", cl)

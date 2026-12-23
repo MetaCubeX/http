@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/internal/ascii"
-	"internal/godebug"
+	"github.com/metacubex/http/internal/godebug"
 	"log"
 	"net"
 	"net/textproto"
@@ -77,9 +77,6 @@ func cookieNumWithinMax(cookieNum int) bool {
 	}
 	if customMax, err := strconv.Atoi(httpcookiemaxnum.Value()); err == nil {
 		withinCustomMax := customMax == 0 || cookieNum <= customMax
-		if withinDefaultMax != withinCustomMax {
-			httpcookiemaxnum.IncNonDefault()
-		}
 		return withinCustomMax
 	}
 	return withinDefaultMax

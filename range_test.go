@@ -5,7 +5,6 @@
 package http
 
 import (
-	"runtime/metrics"
 	"strings"
 	"testing"
 )
@@ -85,11 +84,10 @@ func TestParseRange(t *testing.T) {
 
 func TestParseRangeLimit(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		godebug    string
-		numRanges  int
-		want       int
-		wantNonDef bool
+		name      string
+		godebug   string
+		numRanges int
+		want      int
 	}{
 		{
 			name:      "default limit not exceeded",
@@ -102,11 +100,10 @@ func TestParseRangeLimit(t *testing.T) {
 			want:      0,
 		},
 		{
-			name:       "small limit exceeded",
-			godebug:    "httpservecontentmaxranges=10",
-			numRanges:  11,
-			want:       0,
-			wantNonDef: true,
+			name:      "small limit exceeded",
+			godebug:   "httpservecontentmaxranges=10",
+			numRanges: 11,
+			want:      0,
 		},
 		{
 			name:      "small limit not exceeded",
@@ -115,11 +112,10 @@ func TestParseRangeLimit(t *testing.T) {
 			want:      10,
 		},
 		{
-			name:       "disabled limit",
-			godebug:    "httpservecontentmaxranges=0",
-			numRanges:  2 * defaultMaxContentRanges,
-			want:       2 * defaultMaxContentRanges,
-			wantNonDef: true,
+			name:      "disabled limit",
+			godebug:   "httpservecontentmaxranges=0",
+			numRanges: 2 * defaultMaxContentRanges,
+			want:      2 * defaultMaxContentRanges,
 		},
 		{
 			name:      "large limit exceeded",
@@ -128,11 +124,10 @@ func TestParseRangeLimit(t *testing.T) {
 			want:      0,
 		},
 		{
-			name:       "large limit not exceeded",
-			godebug:    "httpservecontentmaxranges=300",
-			numRanges:  300,
-			want:       300,
-			wantNonDef: true,
+			name:      "large limit not exceeded",
+			godebug:   "httpservecontentmaxranges=300",
+			numRanges: 300,
+			want:      300,
 		},
 		{
 			name:      "large limit not exceeded by small input",
@@ -155,11 +150,6 @@ func TestParseRangeLimit(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("GODEBUG", tc.godebug)
-			var m [1]metrics.Sample
-			m[0].Name = "/godebug/non-default-behavior/httpservecontentmaxranges:events"
-			metrics.Read(m[:])
-			before := m[0].Value.Uint64()
-
 			rangeHeader := "bytes=" + strings.Repeat("0-0,", tc.numRanges-1) + "0-0"
 			ranges, err := parseRange(rangeHeader, 10_000_000)
 			if err != nil {
@@ -167,14 +157,6 @@ func TestParseRangeLimit(t *testing.T) {
 			}
 			if got := len(ranges); got != tc.want {
 				t.Errorf("len(ranges) = %v, want %v", got, tc.want)
-			}
-
-			metrics.Read(m[:])
-			after := m[0].Value.Uint64()
-			if tc.wantNonDef && after <= before {
-				t.Errorf("metric did not increment: before=%d, after=%d", before, after)
-			} else if !tc.wantNonDef && after != before {
-				t.Errorf("metric unexpectedly incremented: before=%d, after=%d", before, after)
 			}
 		})
 	}

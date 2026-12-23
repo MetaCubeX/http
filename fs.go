@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
-	"internal/godebug"
+	"github.com/metacubex/http/internal/godebug"
 	"io"
 	"io/fs"
 	"math"
@@ -191,7 +191,6 @@ var httpservecontentkeepheaders = godebug.New("httpservecontentkeepheaders")
 func serveError(w ResponseWriter, text string, code int) {
 	h := w.Header()
 
-	nonDefault := false
 	for _, k := range []string{
 		"Cache-Control",
 		"Content-Encoding",
@@ -202,13 +201,9 @@ func serveError(w ResponseWriter, text string, code int) {
 			continue
 		}
 		if httpservecontentkeepheaders.Value() == "1" {
-			nonDefault = true
-		} else {
-			h.Del(k)
+			continue
 		}
-	}
-	if nonDefault {
-		httpservecontentkeepheaders.IncNonDefault()
+		h.Del(k)
 	}
 
 	Error(w, text, code)
@@ -1052,9 +1047,6 @@ func parseRange(s string, size int64) ([]httpRange, error) {
 	noOverlap := false
 	numRanges := strings.Count(s[len(b):], ",") + 1
 	maxRanges := maxContentRanges()
-	if (numRanges > maxRanges) != (numRanges > defaultMaxContentRanges) {
-		httpservecontentmaxranges.IncNonDefault()
-	}
 	if numRanges > maxRanges {
 		return nil, nil // ignore header with too many ranges
 	}

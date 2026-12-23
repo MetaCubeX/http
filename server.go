@@ -14,7 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/internal"
-	"internal/godebug"
+	"github.com/metacubex/http/internal/godebug"
 	"io"
 	"log"
 	"maps"
@@ -4223,7 +4223,6 @@ func (s *Server) onceSetNextProtoDefaults() {
 		return
 	}
 	if http2server.Value() == "0" {
-		http2server.IncNonDefault()
 		return
 	}
 	if _, ok := s.TLSNextProto["h2"]; ok {

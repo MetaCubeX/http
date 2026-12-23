@@ -18,8 +18,8 @@ import (
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
+	"github.com/metacubex/http/internal/godebug"
 	"github.com/metacubex/http/internal/httpcommon"
-	"internal/godebug"
 	"io"
 	"log"
 	"maps"
@@ -402,7 +402,6 @@ var http2client = godebug.New("http2client")
 func (t *Transport) onceSetNextProtoDefaults() {
 	t.tlsNextProtoWasNil = (t.TLSNextProto == nil)
 	if http2client.Value() == "0" {
-		http2client.IncNonDefault()
 		return
 	}
 
@@ -1012,7 +1011,6 @@ func (t *Transport) CancelRequest(req *Request) {
 	delete(t.reqCanceler, req)
 	t.reqMu.Unlock()
 	if cancel != nil {
-		httptransportcancelrequest.IncNonDefault()
 		cancel(errRequestCanceled)
 	}
 }

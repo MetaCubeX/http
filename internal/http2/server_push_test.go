@@ -112,7 +112,7 @@ func testServer_Push_Success(t *testing.T) {
 	// Send one request, which should push two responses.
 	st.greet()
 	getSlash(st)
-	for k := range 3 {
+	for k := 0; k < 3; k++ {
 		select {
 		case <-time.After(2 * time.Second):
 			t.Errorf("timeout waiting for handler %d to finish", k)
@@ -277,7 +277,7 @@ func testServer_Push_SuccessNoRace(t *testing.T) {
 	// Send one request, which should push one response.
 	st.greet()
 	getSlash(st)
-	for k := range 2 {
+	for k := 0; k < 2; k++ {
 		select {
 		case <-time.After(2 * time.Second):
 			t.Errorf("timeout waiting for handler %d to finish", k)
@@ -543,7 +543,7 @@ func testServer_Push_Underflow(t *testing.T) {
 	// Send several requests.
 	st.greet()
 	const numRequests = 4
-	for i := range numRequests {
+	for i := 0; i < numRequests; i++ {
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      uint32(1 + i*2), // clients send odd numbers
 			BlockFragment: st.encodeHeader(),

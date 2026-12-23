@@ -227,7 +227,7 @@ func checkMediaTypeDisposition(s string) error {
 // the token consumed and the rest of the string. Returns ("", v) on
 // failure to consume at least one character.
 func consumeToken(v string) (token, rest string) {
-	for i := range len(v) {
+	for i := 0; i < len(v); i++ {
 		if !isTokenChar(v[i]) {
 			return v[:i], v[i:]
 		}

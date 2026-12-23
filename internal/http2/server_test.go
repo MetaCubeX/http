@@ -470,7 +470,7 @@ func (st *serverTester) greetAndCheckSettings(settings []Setting, checkSetting f
 	var gotSettingsAck bool
 	var gotWindowUpdate bool
 
-	for range 2 {
+	for i := 0; i < 2; i++ {
 		f := st.readFrame()
 		if f == nil {
 			st.t.Fatal("wanted a settings ACK and window update, got none")
@@ -1318,7 +1318,7 @@ func testServer_MaxQueuedControlFrames(t *testing.T) {
 	// Send maxQueuedControlFrames pings, plus a few extra
 	// to account for ones that enter the server's write buffer.
 	const extraPings = 2
-	for range MaxQueuedControlFrames + extraPings {
+	for i := 0; i < MaxQueuedControlFrames+extraPings; i++ {
 		pingData := [8]byte{1, 2, 3, 4, 5, 6, 7, 8}
 		st.fr.WritePing(false, pingData)
 	}
@@ -1330,7 +1330,7 @@ func testServer_MaxQueuedControlFrames(t *testing.T) {
 
 	st.advance(GoAwayTimeout)
 	// Some frames may have persisted in the server's buffers.
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		if st.readFrame() == nil {
 			break
 		}
@@ -2638,7 +2638,7 @@ func testServer_Rejects_Too_Many_Streams(t *testing.T) {
 		})
 	}
 	var calls []*serverHandlerCall
-	for range DefaultMaxStreams {
+	for i := 0; i < DefaultMaxStreams; i++ {
 		sendReq(streamID())
 		calls = append(calls, st.nextHandlerCall())
 	}
@@ -2685,7 +2685,7 @@ func TestServer_Response_ManyHeaders_With_Continuation(t *testing.T) {
 func testServer_Response_ManyHeaders_With_Continuation(t *testing.T) {
 	testServerResponse(t, func(w http.ResponseWriter, r *http.Request) error {
 		h := w.Header()
-		for i := range 5000 {
+		for i := 0; i < 5000; i++ {
 			h.Set(fmt.Sprintf("x-header-%d", i), fmt.Sprintf("x-value-%d", i))
 		}
 		return nil
@@ -4238,7 +4238,7 @@ func testRequestBodyReadCloseRace(t *testing.T) {
 	st.greet()
 
 	data := make([]byte, 1024)
-	for i := range 100 {
+	for i := 0; i < 100; i++ {
 		streamID := uint32(1 + (i * 2)) // clients send odd numbers
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,
@@ -4278,7 +4278,7 @@ func testIssue20704Race(t *testing.T) {
 	)
 
 	ts := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
-		for range itemCount {
+		for i := 0; i < itemCount; i++ {
 			_, err := w.Write(make([]byte, itemSize))
 			if err != nil {
 				return
@@ -4293,7 +4293,7 @@ func testIssue20704Race(t *testing.T) {
 	defer tr.CloseIdleConnections()
 	cl := &http.Client{Transport: tr}
 
-	for range 1000 {
+	for i := 0; i < 1000; i++ {
 		resp, err := cl.Get(ts.URL)
 		if err != nil {
 			t.Fatal(err)
@@ -5018,7 +5018,7 @@ func testServerMaxHandlerGoroutines(t *testing.T) {
 	// Reset them all, but only after the handler goroutines have started.
 	var stops []chan bool
 	streamID := uint32(1)
-	for range maxHandlers {
+	for i := 0; i < maxHandlers; i++ {
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,
 			BlockFragment: st.encodeHeader(),
@@ -5041,7 +5041,7 @@ func testServerMaxHandlerGoroutines(t *testing.T) {
 	streamID += 2
 
 	// Start another two requests. Don't reset these.
-	for range 2 {
+	for i := 0; i < 2; i++ {
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,
 			BlockFragment: st.encodeHeader(),
@@ -5069,7 +5069,7 @@ func testServerMaxHandlerGoroutines(t *testing.T) {
 
 	// Make a bunch more requests.
 	// Eventually, the server tells us to go away.
-	for range 5 * maxHandlers {
+	for i := 0; i < 5*maxHandlers; i++ {
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,
 			BlockFragment: st.encodeHeader(),
@@ -5105,7 +5105,7 @@ func testServerContinuationFlood(t *testing.T) {
 		BlockFragment: st.encodeHeader(),
 		EndStream:     true,
 	})
-	for i := range 1000 {
+	for i := 0; i < 1000; i++ {
 		st.fr.WriteContinuation(1, false, st.encodeHeaderRaw(
 			fmt.Sprintf("x-%v", i), "1234567890",
 		))
@@ -5258,7 +5258,7 @@ func testServerWriteByteTimeout(t *testing.T) {
 	})
 
 	// Read a few bytes, staying just under WriteByteTimeout.
-	for i := range 10 {
+	for i := 0; i < 10; i++ {
 		st.advance(timeout - 1)
 		if n, err := st.cc.Read(make([]byte, 1)); n != 1 || err != nil {
 			t.Fatalf("read %v: %v, %v; want 1, nil", i, n, err)
@@ -5455,7 +5455,7 @@ func testServerRFC9218PrioritySmallPayload(t *testing.T) {
 	// distributed equally amongst all the streams, regardless of weight.
 	streamWriteCount := make(map[uint32]int)
 	totalWriteCount := 10000
-	for range totalWriteCount {
+	for i := 0; i < totalWriteCount; i++ {
 		f := st.readFrame()
 		if f == nil {
 			break
@@ -5492,7 +5492,7 @@ func testServerRFC9218Priority(t *testing.T) {
 
 	// Create 8 streams, where streams with larger ID has lower urgency value
 	// (i.e. more urgent).
-	for i := range 8 {
+	for i := 0; i < 8; i++ {
 		streamID := uint32(i*2 + 1)
 		urgency := 7 - i
 		st.writeHeaders(HeadersFrameParam{
@@ -5514,7 +5514,7 @@ func testServerRFC9218Priority(t *testing.T) {
 		}
 		lastFrame[f.Header().StreamID] = i
 	}
-	for i := range 7 {
+	for i := 0; i < 7; i++ {
 		streamID := uint32(i*2 + 1)
 		nextStreamID := streamID + 2
 		if lastFrame[streamID] < lastFrame[nextStreamID] {
@@ -5544,7 +5544,7 @@ func testServerRFC9218PriorityIgnoredWhenProxied(t *testing.T) {
 	// Create 8 streams, where streams with larger ID has lower urgency value
 	// (i.e. more urgent). These should be ignored since the requests are
 	// coming through a proxy.
-	for i := range 8 {
+	for i := 0; i < 8; i++ {
 		streamID := uint32(i*2 + 1)
 		urgency := 7 - i
 		st.writeHeaders(HeadersFrameParam{
@@ -5589,7 +5589,7 @@ func testServerRFC9218PriorityAware(t *testing.T) {
 	// When there is no indication that the client is aware of RFC 9218
 	// priority, it should process streams in a round-robin manner.
 	streamCount := 10
-	for i := range streamCount {
+	for i := 0; i < streamCount; i++ {
 		streamID := uint32(i*2 + 1)
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,
@@ -5622,8 +5622,7 @@ func testServerRFC9218PriorityAware(t *testing.T) {
 	// priority is given as they all have the same urgency and are
 	// non-incremental.
 	streamFrameOrder = []uint32{}
-	for i := range streamCount {
-		i += streamCount
+	for i := streamCount; i < 2*streamCount; i++ {
 		streamID := uint32(i*2 + 1)
 		st.writeHeaders(HeadersFrameParam{
 			StreamID:      streamID,

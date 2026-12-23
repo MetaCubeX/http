@@ -276,7 +276,7 @@ func TestCrossOriginProtectionAddingBypassesConcurrently(t *testing.T) {
 	go func() {
 		close(start)
 		defer close(done)
-		for range 10 {
+		for i := 0; i < 10; i++ {
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, req)
 		}

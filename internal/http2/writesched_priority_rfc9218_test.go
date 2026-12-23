@@ -49,12 +49,12 @@ func TestPrioritySchedulerUrgency(t *testing.T) {
 		})
 	}
 	const controlFrames = 2
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		ws.Push(makeWriteNonStreamRequest())
 	}
 
 	// We should get the control frames first.
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		wr, ok := ws.Pop()
 		if !ok || wr.StreamID() != 0 {
 			t.Fatalf("wr.Pop() = stream %v, %v; want 0, true", wr.StreamID(), ok)
@@ -120,12 +120,12 @@ func TestPrioritySchedulerIncremental(t *testing.T) {
 		})
 	}
 	const controlFrames = 2
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		ws.Push(makeWriteNonStreamRequest())
 	}
 
 	// We should get the control frames first.
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		wr, ok := ws.Pop()
 		if !ok || wr.StreamID() != 0 {
 			t.Fatalf("wr.Pop() = stream %v, %v; want 0, true", wr.StreamID(), ok)
@@ -200,12 +200,12 @@ func TestPrioritySchedulerUrgencyAndIncremental(t *testing.T) {
 	ws.CloseStream(1)
 	ws.CloseStream(4)
 	const controlFrames = 2
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		ws.Push(makeWriteNonStreamRequest())
 	}
 
 	// We should get the control frames first.
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		wr, ok := ws.Pop()
 		if !ok || wr.StreamID() != 0 {
 			t.Fatalf("wr.Pop() = stream %v, %v; want 0, true", wr.StreamID(), ok)
@@ -289,12 +289,12 @@ func TestPrioritySchedulerIdempotentUpdate(t *testing.T) {
 	}
 	ws.CloseStream(2)
 	const controlFrames = 2
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		ws.Push(makeWriteNonStreamRequest())
 	}
 
 	// We should get the control frames first.
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		wr, ok := ws.Pop()
 		if !ok || wr.StreamID() != 0 {
 			t.Fatalf("wr.Pop() = stream %v, %v; want 0, true", wr.StreamID(), ok)
@@ -357,12 +357,12 @@ func TestPrioritySchedulerBuffersPriorityUpdate(t *testing.T) {
 	}
 
 	const controlFrames = 2
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		ws.Push(makeWriteNonStreamRequest())
 	}
 
 	// We should get the control frames first.
-	for range controlFrames {
+	for i := 0; i < controlFrames; i++ {
 		wr, ok := ws.Pop()
 		if !ok || wr.StreamID() != 0 {
 			t.Fatalf("wr.Pop() = stream %v, %v; want 0, true", wr.StreamID(), ok)

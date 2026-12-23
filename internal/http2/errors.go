@@ -114,14 +114,14 @@ func (e StreamError) As(target any) bool {
 	if dstType.NumField() != numField {
 		return false
 	}
-	for i := range numField {
+	for i := 0; i < numField; i++ {
 		sf := srcType.Field(i)
 		df := dstType.Field(i)
 		if sf.Name != df.Name || !sf.Type.ConvertibleTo(df.Type) {
 			return false
 		}
 	}
-	for i := range numField {
+	for i := 0; i < numField; i++ {
 		df := dst.Field(i)
 		df.Set(src.Field(i).Convert(df.Type()))
 	}

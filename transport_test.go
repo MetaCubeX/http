@@ -437,7 +437,7 @@ func testTransportReadToEndReusesConn(t *testing.T, mode testMode) {
 	for pi, path := range []string{"/content-length/", "/chunked/"} {
 		wantLen := []int{len(msg), -1}[pi]
 		addrSeen := make(map[string]int)
-		for range 3 {
+		for i := 0; i < 3; i++ {
 			res, err := ts.Client().Get(ts.URL + path)
 			if err != nil {
 				t.Errorf("Get %s: %v", path, err)
@@ -533,7 +533,7 @@ func testTransportNotReadToEndConnectionReuse(t *testing.T, mode testMode) {
 			})).ts
 
 			var wg sync.WaitGroup
-			for range 10 {
+			for i := 0; i < 10; i++ {
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
@@ -7667,7 +7667,7 @@ func testIssue61474(t *testing.T, mode testMode) {
 	})
 	var wg sync.WaitGroup
 	defer wg.Wait()
-	for range 100000 {
+	for i := 0; i < 100000; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

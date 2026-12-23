@@ -127,7 +127,7 @@ func TestIdleConnTimeout(t *testing.T) {
 				tr.IdleConnTimeout = test.idleConnTimeout
 			})
 			var tc *testClientConn
-			for i := range 3 {
+			for i := 0; i < 3; i++ {
 				req, _ := http.NewRequest("GET", "https://dummy.tld/", nil)
 				rt := tt.roundTrip(req)
 
@@ -417,7 +417,7 @@ func testTransportGetGotConnHooks(t *testing.T, useClient bool) {
 		getConns int32
 		gotConns int32
 	)
-	for i := range 2 {
+	for i := 0; i < 2; i++ {
 		trace := &httptrace.ClientTrace{
 			GetConn: func(hostport string) {
 				atomic.AddInt32(&getConns, 1)
@@ -1418,7 +1418,7 @@ func testTransportChecksResponseHeaderListSize(t *testing.T) {
 
 	hdr := []string{":status", "200"}
 	large := strings.Repeat("a", 1<<10)
-	for range 5042 {
+	for i := 0; i < 5042; i++ {
 		hdr = append(hdr, large, large)
 	}
 	hbf := tc.makeHeaderBlockFragment(hdr...)
@@ -1474,7 +1474,7 @@ func testTransportChecksResponseTrailerHeaderListSize(t *testing.T) {
 
 	var hdr []string
 	large := strings.Repeat("a", 1<<10)
-	for range 5042 {
+	for i := 0; i < 5042; i++ {
 		hdr = append(hdr, large, large)
 	}
 	hbf := tc.makeHeaderBlockFragment(hdr...)
@@ -1665,7 +1665,7 @@ func TestTransportDisableKeepAlives_Concurrency(t *testing.T) {
 	c := &http.Client{Transport: tr}
 	var reqs sync.WaitGroup
 	const N = 20
-	for i := range N {
+	for i := 0; i < N; i++ {
 		reqs.Add(1)
 		if i == N-1 {
 			// For the final request, try to make all the
@@ -2798,7 +2798,7 @@ func testTransportBodyDoubleEndStream(t *testing.T) {
 
 	tr := newTransport(t)
 
-	for i := range 2 {
+	for i := 0; i < 2; i++ {
 		req, _ := http.NewRequest("POST", ts.URL, byteAndEOFReader('a'))
 		req.ContentLength = 1
 		res, err := tr.RoundTrip(req)
@@ -2992,7 +2992,7 @@ func TestTransportCancelDataResponseRace(t *testing.T) {
 			io.WriteString(w, msg)
 			return
 		}
-		for i := range 50 {
+		for i := 0; i < 50; i++ {
 			io.WriteString(w, "Some data.")
 			w.(http.Flusher).Flush()
 			if i == 2 {
@@ -3137,7 +3137,7 @@ func testTransportPingWhenReadingMultiplePings(t *testing.T) {
 		),
 	})
 
-	for range 5 {
+	for i := 0; i < 5; i++ {
 		// No ping yet...
 		time.Sleep(999 * time.Millisecond)
 		if f := tc.readFrame(); f != nil {
@@ -3549,7 +3549,7 @@ func TestTransportRequestsLowServerLimit(t *testing.T) {
 	}
 
 	const reqCount = 3
-	for range reqCount {
+	for i := 0; i < reqCount; i++ {
 		req, err := http.NewRequest("GET", ts.URL, nil)
 		if err != nil {
 			t.Fatal(err)
@@ -3591,7 +3591,7 @@ func testTransportRequestsStallAtServerLimit(t *testing.T) {
 	// Start maxConcurrent+2 requests.
 	// The server does not respond to any of them yet.
 	var rts []*testRoundTrip
-	for k := range maxConcurrent + 2 {
+	for k := 0; k < maxConcurrent+2; k++ {
 		req, _ := http.NewRequest("GET", fmt.Sprintf("https://dummy.tld/%d", k), nil)
 		if k == maxConcurrent {
 			req.Cancel = cancelClientRequest
@@ -3773,7 +3773,7 @@ func benchSimpleRoundTrip(b *testing.B, nReqHeaders, nResHeader int) {
 	b.ReportAllocs()
 	ts := newTestServer(b,
 		func(w http.ResponseWriter, r *http.Request) {
-			for i := range nResHeader {
+			for i := 0; i < nResHeader; i++ {
 				name := fmt.Sprint("A-", i)
 				w.Header().Set(name, "*")
 			}
@@ -3793,7 +3793,7 @@ func benchSimpleRoundTrip(b *testing.B, nReqHeaders, nResHeader int) {
 		b.Fatal(err)
 	}
 
-	for i := range nReqHeaders {
+	for i := 0; i < nReqHeaders; i++ {
 		name := fmt.Sprint("A-", i)
 		req.Header.Set(name, "*")
 	}
@@ -3896,7 +3896,7 @@ func benchLargeDownloadRoundTrip(b *testing.B, frameSize uint32) {
 			w.Header().Set("Content-Length", strconv.Itoa(transferSize))
 			w.Header().Set("Content-Transfer-Encoding", "binary")
 			var data [1024 * 1024]byte
-			for range transferSize / (1024 * 1024) {
+			for i := 0; i < transferSize/(1024*1024); i++ {
 				w.Write(data[:])
 			}
 		}, optQuiet,
@@ -4330,7 +4330,7 @@ func testTransportBodyRewindRace(t *testing.T) {
 
 	var done atomic.Int64
 	var wg sync.WaitGroup
-	for range clients {
+	for i := 0; i < clients; i++ {
 		req, err := http.NewRequest("POST", "http://example.tld/", bytes.NewBufferString("abcdef"))
 		if err != nil {
 			t.Fatalf("unexpected new request error: %v", err)
@@ -4548,7 +4548,7 @@ func TestTransportFrameBufferReuse(t *testing.T) {
 
 	var wg sync.WaitGroup
 	defer wg.Wait()
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -5329,7 +5329,7 @@ func TestIssue67671(t *testing.T) {
 	tr.Protocols = protocols("h2c")
 	req, _ := http.NewRequest("GET", ts.URL, nil)
 	req.Close = true
-	for range 2 {
+	for i := 0; i < 2; i++ {
 		res, err := tr.RoundTrip(req)
 		if err != nil {
 			t.Fatal(err)
@@ -5435,7 +5435,7 @@ func testTransportSendPingWithReset(t *testing.T) {
 
 	// Start several requests.
 	var rts []*testRoundTrip
-	for i := range maxConcurrent + 1 {
+	for i := 0; i < maxConcurrent+1; i++ {
 		req := Must(http.NewRequest("GET", "https://dummy.tld/", nil))
 		rt := tc.roundTrip(req)
 		if i >= maxConcurrent {
@@ -5624,7 +5624,7 @@ func testTransportConnBecomesUnresponsive(t *testing.T) {
 	// Send more requests.
 	// None receive a response.
 	// Each is canceled.
-	for i := range maxConcurrent {
+	for i := 0; i < maxConcurrent; i++ {
 		t.Logf("request %v receives no response and is canceled", i)
 		ctx, cancel := context.WithCancel(context.Background())
 		req := Must(http.NewRequestWithContext(ctx, "GET", "https://dummy.tld/", nil))
@@ -6049,7 +6049,7 @@ func TestTransportInitialRequestsExceedConcurrencyLimit(t *testing.T) {
 			},
 		}
 		rts := make([]*testRoundTrip, numReqs)
-		for i := range numReqs {
+		for i := 0; i < numReqs; i++ {
 			req, _ := http.NewRequestWithContext(
 				httptrace.WithClientTrace(synctest.Context(t), trace),
 				"GET", fmt.Sprintf("https://dummy.tld/%d", i), nil,
@@ -6066,7 +6066,7 @@ func TestTransportInitialRequestsExceedConcurrencyLimit(t *testing.T) {
 
 		// Requests are sent sequentially on the same connection,
 		// possibly out of order depending on scheduling.
-		for i := range numReqs {
+		for i := 0; i < numReqs; i++ {
 			hf := readFrame[*HeadersFrame](t, tc)
 			if tt.hasConn() {
 				t.Fatalf("request %d: unexpected second connection dialed", i)
@@ -6100,7 +6100,7 @@ func TestTransportInitialRequestsExceedConcurrencyLimit(t *testing.T) {
 			},
 		}
 		rts := make([]*testRoundTrip, numReqs)
-		for i := range numReqs {
+		for i := 0; i < numReqs; i++ {
 			req, _ := http.NewRequestWithContext(
 				httptrace.WithClientTrace(synctest.Context(t), trace),
 				"GET", fmt.Sprintf("https://dummy.tld/%d", i), nil,

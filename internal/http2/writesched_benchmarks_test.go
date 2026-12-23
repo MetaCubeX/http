@@ -160,7 +160,7 @@ func BenchmarkWriteQueue(b *testing.B) {
 	frameCount := 25
 	for i := 0; i < b.N; i++ {
 		q := qp.get()
-		for range frameCount {
+		for i := 0; i < frameCount; i++ {
 			q.push(FrameWriteRequest{})
 		}
 		for !q.empty() {

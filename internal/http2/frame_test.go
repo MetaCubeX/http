@@ -1134,7 +1134,7 @@ func TestMetaFrameHeader(t *testing.T) {
 	// bytes by our accounting since we add 32 bytes for each entry in
 	// Request.Trailer.
 	var trailerNames []string
-	for i := range 20 {
+	for i := 0; i < 20; i++ {
 		trailerNames = append(trailerNames, fmt.Sprintf("x-trailer-%d", i))
 	}
 	trailerDecl := strings.Join(trailerNames, ",")
@@ -1191,7 +1191,7 @@ func TestMetaFrameHeader(t *testing.T) {
 			name: "max_header_list_truncated",
 			w: func(f *Framer) {
 				var pairs = []string{":method", "GET", ":path", "/"}
-				for range 100 {
+				for i := 0; i < 100; i++ {
 					pairs = append(pairs, "foo", "bar")
 				}
 				all := encodeHeaderRaw(t, pairs...)
@@ -1358,21 +1358,21 @@ func TestSetReuseFrames(t *testing.T) {
 	// SetReuseFrames only currently implements reuse of DataFrames.
 	firstDf := readAndVerifyDataFrame("ABC", 3, fr, buf, t)
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		df := readAndVerifyDataFrame("XYZ", 3, fr, buf, t)
 		if df != firstDf {
 			t.Errorf("Expected Framer to return references to the same DataFrame. Have %v and %v", &df, &firstDf)
 		}
 	}
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		df := readAndVerifyDataFrame("", 0, fr, buf, t)
 		if df != firstDf {
 			t.Errorf("Expected Framer to return references to the same DataFrame. Have %v and %v", &df, &firstDf)
 		}
 	}
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		df := readAndVerifyDataFrame("HHH", 3, fr, buf, t)
 		if df != firstDf {
 			t.Errorf("Expected Framer to return references to the same DataFrame. Have %v and %v", &df, &firstDf)
@@ -1387,7 +1387,7 @@ func TestSetReuseFramesMoreThanOnce(t *testing.T) {
 	firstDf := readAndVerifyDataFrame("ABC", 3, fr, buf, t)
 	fr.SetReuseFrames()
 
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		df := readAndVerifyDataFrame("XYZ", 3, fr, buf, t)
 		// SetReuseFrames should be idempotent
 		fr.SetReuseFrames()
@@ -1404,7 +1404,7 @@ func TestNoSetReuseFrames(t *testing.T) {
 
 	// Check that DataFrames are not reused if SetReuseFrames wasn't called.
 	// SetReuseFrames only currently implements reuse of DataFrames.
-	for i := range numNewDataFrames {
+	for i := 0; i < numNewDataFrames; i++ {
 		df := readAndVerifyDataFrame("XYZ", 3, fr, buf, t)
 		for _, item := range dfSoFar {
 			if df == item {

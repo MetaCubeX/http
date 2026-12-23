@@ -197,7 +197,7 @@ func (h FrameHeader) writeDebug(buf *bytes.Buffer) {
 	if h.Flags != 0 {
 		buf.WriteString(" flags=")
 		set := 0
-		for i := range uint8(8) {
+		for i := uint8(0); i < 8; i++ {
 			if h.Flags&(1<<i) == 0 {
 				continue
 			}
@@ -971,7 +971,7 @@ func (f *SettingsFrame) HasDuplicates() bool {
 	// If it's small enough (the common case), just do the n^2
 	// thing and avoid a map allocation.
 	if num < 10 {
-		for i := range num {
+		for i := 0; i < num; i++ {
 			idi := f.Setting(i).ID
 			for j := i + 1; j < num; j++ {
 				idj := f.Setting(j).ID
@@ -983,7 +983,7 @@ func (f *SettingsFrame) HasDuplicates() bool {
 		return false
 	}
 	seen := map[SettingID]bool{}
-	for i := range num {
+	for i := 0; i < num; i++ {
 		id := f.Setting(i).ID
 		if seen[id] {
 			return true

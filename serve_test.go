@@ -3356,7 +3356,7 @@ func testRequestLimit(t *testing.T, mode testMode) {
 		s.MaxHeaderValueCount = numHeaders
 	}, optQuietLog)
 	req, _ := NewRequest("GET", cst.ts.URL, nil)
-	for i := range numHeaders {
+	for i := 0; i < numHeaders; i++ {
 		req.Header.Set(fmt.Sprintf("header%05d", i), fmt.Sprintf("val%05d", i))
 	}
 	res, err := cst.c.Do(req)
@@ -3402,7 +3402,7 @@ func testRequestHeaderValueCountLimit(t *testing.T, mode testMode) {
 				// Send considerably below the limit, to account for the client
 				// automatically adding pseudo-headers and headers that it can
 				// infer.
-				for i := range 5 {
+				for i := 0; i < 5; i++ {
 					req.Header.Add(fmt.Sprintf("X-Header-%d", i), "val")
 				}
 			},
@@ -3412,7 +3412,7 @@ func testRequestHeaderValueCountLimit(t *testing.T, mode testMode) {
 			name:  "above limit",
 			limit: 15,
 			setup: func(req *Request) {
-				for i := range 16 {
+				for i := 0; i < 16; i++ {
 					req.Header.Add(fmt.Sprintf("X-Header-%d", i), "val")
 				}
 			},
@@ -3434,7 +3434,7 @@ func testRequestHeaderValueCountLimit(t *testing.T, mode testMode) {
 			name:  "multiple values count as multiple",
 			limit: 15,
 			setup: func(req *Request) {
-				for range 16 {
+				for i := 0; i < 16; i++ {
 					req.Header.Add("X-Repeated", "val")
 				}
 			},
@@ -3452,7 +3452,7 @@ func testRequestHeaderValueCountLimit(t *testing.T, mode testMode) {
 				req.Body = NoBody
 				req.TransferEncoding = []string{"chunked"}
 				req.Trailer = make(Header)
-				for i := range 16 {
+				for i := 0; i < 16; i++ {
 					req.Trailer[fmt.Sprintf("X-Trailer-%d", i)] = nil
 				}
 			},
@@ -3497,7 +3497,7 @@ func testRequestTrailerHeaderValueCountLimit(t *testing.T, mode testMode) {
 			limit: 15,
 			setup: func(req *Request) {
 				req.Trailer = make(Header)
-				for i := range 14 {
+				for i := 0; i < 14; i++ {
 					req.Trailer.Add(fmt.Sprintf("X-Trailer-%d", i), "val")
 				}
 			},
@@ -3507,7 +3507,7 @@ func testRequestTrailerHeaderValueCountLimit(t *testing.T, mode testMode) {
 			limit: 15,
 			setup: func(req *Request) {
 				req.Trailer = make(Header)
-				for i := range 16 {
+				for i := 0; i < 16; i++ {
 					req.Trailer.Add(fmt.Sprintf("X-Trailer-%d", i), "val")
 				}
 			},
@@ -3530,7 +3530,7 @@ func testRequestTrailerHeaderValueCountLimit(t *testing.T, mode testMode) {
 			limit: 15,
 			setup: func(req *Request) {
 				req.Trailer = make(Header)
-				for range 16 {
+				for i := 0; i < 16; i++ {
 					req.Trailer.Add("X-Repeated-Trailer", "val")
 				}
 			},
@@ -6168,7 +6168,7 @@ func testServerKeepAlivesEnabled(t *testing.T, mode testMode) {
 	defer cst.close()
 	srv := cst.ts.Config
 	srv.SetKeepAlivesEnabled(false)
-	for try := range 2 {
+	for try := 0; try < 2; try++ {
 		synctest.Wait()
 		if !srv.ExportAllConnsIdle() {
 			t.Fatalf("test server still has active conns before request %v", try)
@@ -8403,7 +8403,7 @@ func testServerIdleKeepAlive(t *testing.T, wrap func(net.Listener) net.Listener)
 	conn := li.NewConn()
 	defer conn.Close()
 	tc := &http1TestConn{t: t, conn: conn, bufr: bufio.NewReader(conn)}
-	for i := range 2 {
+	for i := 0; i < 2; i++ {
 		if i == 1 {
 			synctest.Sleep(250 * time.Millisecond)
 		}
@@ -8593,7 +8593,7 @@ func testServerHandlerManyTrailers(t *testing.T, mode testMode) {
 
 	cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
 		var trailers strings.Builder
-		for i := range numTrailers {
+		for i := 0; i < numTrailers; i++ {
 			if i > 0 {
 				trailers.WriteString(", ")
 			}
@@ -8602,7 +8602,7 @@ func testServerHandlerManyTrailers(t *testing.T, mode testMode) {
 		w.Header().Set("Trailer", trailers.String())
 		w.WriteHeader(StatusOK)
 		w.Write([]byte("body"))
-		for i := range numTrailers {
+		for i := 0; i < numTrailers; i++ {
 			w.Header().Set(trailerKey(i), strconv.Itoa(i))
 		}
 	}))

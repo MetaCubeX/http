@@ -23,7 +23,7 @@ import (
 	"golang.org/x/exp/maps"
 	"io"
 	"log"
-	"math/rand/v2"
+	"math/rand"
 	"net"
 	"net/textproto"
 	"net/url"

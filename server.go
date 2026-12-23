@@ -19,7 +19,7 @@ import (
 	"golang.org/x/exp/slices"
 	"io"
 	"log"
-	"math/rand/v2"
+	"math/rand"
 	"mime/multipart"
 	"net"
 	"net/textproto"
@@ -3469,7 +3469,7 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	pollIntervalBase := time.Millisecond
 	nextPollInterval := func() time.Duration {
 		// Add 10% jitter.
-		interval := pollIntervalBase + time.Duration(rand.IntN(int(pollIntervalBase/10)))
+		interval := pollIntervalBase + time.Duration(rand.Intn(int(pollIntervalBase/10)))
 		// Double and clamp for next time.
 		pollIntervalBase *= 2
 		if pollIntervalBase > shutdownPollIntervalMax {

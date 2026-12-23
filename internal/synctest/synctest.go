@@ -12,6 +12,10 @@ import (
 var Test = synctest.Test
 var Wait = synctest.Wait
 
+// Run and RunSubtest use real time only on toolchains without testing/synctest.
+var Run = Test
+var RunSubtest = Subtest
+
 // Subtest and Sleep are the exact equivalents documented by testing/synctest.
 func Subtest(t *testing.T, name string, f func(*testing.T)) {
 	t.Helper()

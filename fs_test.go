@@ -681,7 +681,7 @@ func testServeIndexHtml(t *testing.T, mode testMode) {
 			h = FileServer(FS(os.DirFS(".")))
 			name = "DirFS"
 		}
-		synctest.Subtest(t, name, func(t *testing.T) {
+		synctest.RunSubtest(t, name, func(t *testing.T) {
 			const want = "index.html says hello\n"
 			ts := newClientServerTest(t, mode, h).ts
 
@@ -1271,10 +1271,10 @@ func (issue12991File) Close() error               { return nil }
 
 func TestFileServerErrorMessages(t *testing.T) {
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
-		synctest.Subtest(t, "keepheaders=0", func(t *testing.T) {
+		synctest.RunSubtest(t, "keepheaders=0", func(t *testing.T) {
 			testFileServerErrorMessages(t, mode, false)
 		})
-		synctest.Subtest(t, "keepheaders=1", func(t *testing.T) {
+		synctest.RunSubtest(t, "keepheaders=1", func(t *testing.T) {
 			testFileServerErrorMessages(t, mode, true)
 		})
 	}, testNotParallel)
@@ -1436,7 +1436,7 @@ func TestFileServerNotDirError(t *testing.T) {
 }
 
 func testFileServerNotDirError(t *testing.T, mode testMode, newfs func(string) FileSystem) {
-	synctest.Subtest(t, "FileServer", func(t *testing.T) {
+	synctest.RunSubtest(t, "FileServer", func(t *testing.T) {
 		ts := newClientServerTest(t, mode, FileServer(newfs("testdata"))).ts
 
 		res, err := ts.Client().Get(ts.URL + "/index.html/not-a-file")
@@ -1564,7 +1564,7 @@ func testServeFileRejectsInvalidSuffixLengths(t *testing.T, mode testMode) {
 	}
 
 	for _, tt := range tests {
-		synctest.Subtest(t, tt.r, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.r, func(t *testing.T) {
 			cst := newClientServerTest(t, mode, FileServer(Dir("testdata"))).ts
 			req, err := NewRequest("GET", cst.URL+"/index.html", nil)
 			if err != nil {
@@ -1761,11 +1761,11 @@ func testFileServerDirWithRootFile(t *testing.T, mode testMode) {
 		res.Body.Close()
 	}
 
-	synctest.Subtest(t, "FileServer", func(t *testing.T) {
+	synctest.RunSubtest(t, "FileServer", func(t *testing.T) {
 		testDirFile(t, FileServer(Dir("testdata/index.html")))
 	})
 
-	synctest.Subtest(t, "FileServerFS", func(t *testing.T) {
+	synctest.RunSubtest(t, "FileServerFS", func(t *testing.T) {
 		testDirFile(t, FileServerFS(os.DirFS("testdata/index.html")))
 	})
 }

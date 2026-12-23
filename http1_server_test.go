@@ -186,7 +186,7 @@ func (st *http1ServerTest) transport() *http.Transport {
 func (st *http1ServerTest) dial() *http1TestConn {
 	t := st.t
 	t.Helper()
-	nc, err := st.transport().DialContext(st.t.Context(), "tcp", "example.tld")
+	nc, err := st.transport().DialContext(synctest.Context(st.t), "tcp", "example.tld")
 	if err != nil {
 		t.Fatal(err)
 	}

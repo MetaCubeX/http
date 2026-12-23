@@ -787,7 +787,7 @@ func TestRequestWriteTransport(t *testing.T) {
 	// successfully probing the request body within 200ms
 	// (see transferWriter.probeRequestBody).
 	// This occasionally flakes on slow builders (#52575) if we don't use a fake clock.
-	synctest.Test(t, testRequestWriteTransport)
+	synctest.Run(t, testRequestWriteTransport)
 }
 func testRequestWriteTransport(t *testing.T) {
 	matchSubstr := func(substr string) func(string) error {

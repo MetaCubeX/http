@@ -649,7 +649,7 @@ func TestReverseProxyCancellation(t *testing.T) {
 	defer frontend.Close()
 	frontendClient := frontend.Client()
 
-	ctx, cancel := context.WithCancel(t.Context())
+	ctx, cancel := context.WithCancel(synctest.Context(t))
 	getReq, _ := http.NewRequestWithContext(ctx, "GET", frontend.URL, nil)
 	go func() {
 		<-reqInFlight
@@ -2292,7 +2292,7 @@ func (rc *testReadWriteCloser) Close() error {
 }
 
 func TestReverseProxy1xx(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		test := newReverseProxyTest(t)
 		test.backendHandler = func(w http.ResponseWriter, req *http.Request) {
 			w.Header().Set("X-Backend", "backend")
@@ -2348,7 +2348,7 @@ func TestReverseProxy1xx(t *testing.T) {
 }
 
 func TestReverseProxyCONNECT(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		test := newReverseProxyTest(t)
 		test.backendHandler = func(w http.ResponseWriter, req *http.Request) {
 			t.Errorf("unexpected call to backend")

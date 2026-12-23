@@ -736,7 +736,7 @@ func benchmarkServeMux(b *testing.B, runHandler bool) {
 	}
 }
 
-func TestServerTimeouts(t *testing.T) { runSynctest(t, testServerTimeouts, []testMode{http1Mode}) }
+func TestServerTimeouts(t *testing.T) { runWithFakeTime(t, testServerTimeouts, []testMode{http1Mode}) }
 func testServerTimeouts(t *testing.T, mode testMode) {
 	timeout := 10 * time.Second
 
@@ -897,7 +897,7 @@ func testServerRequestContextOutlivesIdleServeGoroutine(t *testing.T, mode testM
 }
 
 func TestServerReadHeaderTimeoutIsCleared(t *testing.T) {
-	runSynctest(t, testServerReadHeaderTimeoutIsCleared,
+	runWithFakeTime(t, testServerReadHeaderTimeoutIsCleared,
 		testAddMode{http2UnencryptedMode})
 }
 func testServerReadHeaderTimeoutIsCleared(t *testing.T, mode testMode) {
@@ -966,7 +966,7 @@ func testServerReadTimeout(t *testing.T, mode testMode) {
 	}
 }
 
-func TestServerNoReadTimeout(t *testing.T) { runSynctest(t, testServerNoReadTimeout) }
+func TestServerNoReadTimeout(t *testing.T) { runWithFakeTime(t, testServerNoReadTimeout) }
 func testServerNoReadTimeout(t *testing.T, mode testMode) {
 	reqBody := "Hello, Gophers!"
 	resBody := "Hi, Gophers!"
@@ -1010,7 +1010,7 @@ func testServerNoReadTimeout(t *testing.T, mode testMode) {
 	}
 }
 
-func TestServerWriteTimeout(t *testing.T) { runSynctest(t, testServerWriteTimeout) }
+func TestServerWriteTimeout(t *testing.T) { runWithFakeTime(t, testServerWriteTimeout) }
 func testServerWriteTimeout(t *testing.T, mode testMode) {
 	const timeout = 1 * time.Second
 	handlerDone := false
@@ -1054,7 +1054,7 @@ func testServerWriteTimeout(t *testing.T, mode testMode) {
 	}
 }
 
-func TestServerNoWriteTimeout(t *testing.T) { runSynctest(t, testServerNoWriteTimeout) }
+func TestServerNoWriteTimeout(t *testing.T) { runWithFakeTime(t, testServerNoWriteTimeout) }
 func testServerNoWriteTimeout(t *testing.T, mode testMode) {
 	sendBuf := bytes.Repeat([]byte("a"), 1024)
 	sent := 0
@@ -1105,7 +1105,7 @@ func testServerNoWriteTimeout(t *testing.T, mode testMode) {
 
 // Test that the HTTP/2 server handles Server.WriteTimeout (Issue 18437)
 func TestWriteDeadlineExtendedOnNewRequest(t *testing.T) {
-	runSynctest(t, testWriteDeadlineExtendedOnNewRequest)
+	runWithFakeTime(t, testWriteDeadlineExtendedOnNewRequest)
 }
 func testWriteDeadlineExtendedOnNewRequest(t *testing.T, mode testMode) {
 	ts := newClientServerTest(t, mode, HandlerFunc(func(res ResponseWriter, req *Request) {}),
@@ -1133,7 +1133,7 @@ func testWriteDeadlineExtendedOnNewRequest(t *testing.T, mode testMode) {
 
 // Test that the HTTP/2 server RSTs stream on slow write.
 func TestWriteDeadlineEnforcedPerStream(t *testing.T) {
-	runSynctest(t, testWriteDeadlineEnforcedPerStream)
+	runWithFakeTime(t, testWriteDeadlineEnforcedPerStream)
 }
 func testWriteDeadlineEnforcedPerStream(t *testing.T, mode testMode) {
 	timeout := 1 * time.Second
@@ -1184,7 +1184,7 @@ func testWriteDeadlineEnforcedPerStream(t *testing.T, mode testMode) {
 }
 
 // Test that the HTTP/2 server does not send RST when WriteDeadline not set.
-func TestNoWriteDeadline(t *testing.T) { runSynctest(t, testNoWriteDeadline) }
+func TestNoWriteDeadline(t *testing.T) { runWithFakeTime(t, testNoWriteDeadline) }
 func testNoWriteDeadline(t *testing.T, mode testMode) {
 	timeout := time.Second
 
@@ -1362,7 +1362,7 @@ func TestHTTP1ServerIdentityResponse(t *testing.T) {
 
 func testTCPConnectionCloses(t *testing.T, req string, h Handler) {
 	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		cst := newClientServerTest(t, http1Mode, h)
 
 		conn, _ := cst.dialNettest()
@@ -1392,7 +1392,7 @@ func testTCPConnectionCloses(t *testing.T, req string, h Handler) {
 
 func testTCPConnectionStaysOpen(t *testing.T, req string, handler Handler) {
 	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		cst := newClientServerTest(t, http1Mode, handler)
 		conn, _ := cst.dialNettest()
 		defer conn.Close()
@@ -1744,7 +1744,7 @@ func testReaderFromTooLong(t *testing.T, mode testMode) {
 }
 
 func TestTLSHandshakeTimeout(t *testing.T) {
-	runSynctest(t, testTLSHandshakeTimeout, []testMode{https1Mode, http2Mode})
+	runWithFakeTime(t, testTLSHandshakeTimeout, []testMode{https1Mode, http2Mode})
 }
 func testTLSHandshakeTimeout(t *testing.T, mode testMode) {
 	errLog := new(strings.Builder)
@@ -2746,7 +2746,7 @@ func testTimeoutHandler(t *testing.T, mode testMode) {
 }
 
 // See issues 8209 and 8414.
-func TestTimeoutHandlerRace(t *testing.T) { runSynctest(t, testTimeoutHandlerRace) }
+func TestTimeoutHandlerRace(t *testing.T) { runWithFakeTime(t, testTimeoutHandlerRace) }
 func testTimeoutHandlerRace(t *testing.T, mode testMode) {
 	delayHi := HandlerFunc(func(w ResponseWriter, r *Request) {
 		ms, _ := strconv.Atoi(r.URL.Path[1:])
@@ -2884,7 +2884,7 @@ func testTimeoutHandlerRaceHeaderTimeout(t *testing.T, mode testMode) {
 
 // Issue 14568.
 func TestTimeoutHandlerStartTimerWhenServing(t *testing.T) {
-	runSynctest(t, testTimeoutHandlerStartTimerWhenServing)
+	runWithFakeTime(t, testTimeoutHandlerStartTimerWhenServing)
 }
 func testTimeoutHandlerStartTimerWhenServing(t *testing.T, mode testMode) {
 	var handler HandlerFunc = func(w ResponseWriter, _ *Request) {
@@ -2911,7 +2911,7 @@ func testTimeoutHandlerStartTimerWhenServing(t *testing.T, mode testMode) {
 }
 
 func TestTimeoutHandlerContextCanceled(t *testing.T) {
-	runSynctest(t, testTimeoutHandlerContextCanceled)
+	runWithFakeTime(t, testTimeoutHandlerContextCanceled)
 }
 func testTimeoutHandlerContextCanceled(t *testing.T, mode testMode) {
 	writeErrors := make(chan error, 1)
@@ -3304,7 +3304,7 @@ func testStripPrefix(t *testing.T, mode testMode) {
 		{"/bar", "", ""},           // No prefix match.
 	}
 	for _, tc := range cases {
-		synctest.Subtest(t, tc.reqPath, func(t *testing.T) {
+		synctest.RunSubtest(t, tc.reqPath, func(t *testing.T) {
 			h := HandlerFunc(func(w ResponseWriter, r *Request) {
 				w.Header().Set("X-Path", r.URL.Path)
 				w.Header().Set("X-RawPath", r.URL.RawPath)
@@ -3460,7 +3460,7 @@ func testRequestHeaderValueCountLimit(t *testing.T, mode testMode) {
 		},
 	}
 	for _, tt := range tests {
-		synctest.Subtest(t, tt.name, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.name, func(t *testing.T) {
 			cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
 				w.WriteHeader(StatusOK)
 			}), func(s *Server) {
@@ -3538,7 +3538,7 @@ func testRequestTrailerHeaderValueCountLimit(t *testing.T, mode testMode) {
 		},
 	}
 	for _, tt := range tests {
-		synctest.Subtest(t, tt.name, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.name, func(t *testing.T) {
 			cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
 				_, err := io.Copy(io.Discard, r.Body)
 				if (err != nil) != tt.wantErr {
@@ -4397,7 +4397,7 @@ func testHTTP10ConnectionHeader(t *testing.T, mode testMode) {
 }
 
 // See golang.org/issue/5660
-func TestServerReaderFromOrder(t *testing.T) { runSynctest(t, testServerReaderFromOrder) }
+func TestServerReaderFromOrder(t *testing.T) { runWithFakeTime(t, testServerReaderFromOrder) }
 func testServerReaderFromOrder(t *testing.T, mode testMode) {
 	pr, pw := io.Pipe()
 	const size = 3 << 20
@@ -4515,7 +4515,7 @@ func testTransportAndServerSharedBodyRace(t *testing.T, mode testMode) {
 // cause the Handler goroutine's Request.Body.Close to block.
 // See issue 7121.
 func TestRequestBodyCloseDoesntBlock(t *testing.T) {
-	runSynctest(t, testRequestBodyCloseDoesntBlock, []testMode{http1Mode})
+	runWithFakeTime(t, testRequestBodyCloseDoesntBlock, []testMode{http1Mode})
 }
 func testRequestBodyCloseDoesntBlock(t *testing.T, mode testMode) {
 	readErrCh := make(chan error, 1)
@@ -4746,7 +4746,7 @@ func testServerKeepAlivesEnabledResultClose(t *testing.T, mode testMode) {
 }
 
 // golang.org/issue/7856
-func TestServerEmptyBodyRace(t *testing.T) { runSynctest(t, testServerEmptyBodyRace) }
+func TestServerEmptyBodyRace(t *testing.T) { runWithFakeTime(t, testServerEmptyBodyRace) }
 func testServerEmptyBodyRace(t *testing.T, mode testMode) {
 	var n int32
 	cst := newClientServerTest(t, mode, HandlerFunc(func(rw ResponseWriter, req *Request) {
@@ -4870,7 +4870,7 @@ func testServerFlushAndHijack(t *testing.T, mode testMode) {
 // To test, verify we don't timeout or see fewer unique client
 // addresses (== unique connections) than requests.
 func TestServerKeepAliveAfterWriteError(t *testing.T) {
-	runSynctest(t, testServerKeepAliveAfterWriteError, []testMode{http1Mode})
+	runWithFakeTime(t, testServerKeepAliveAfterWriteError, []testMode{http1Mode})
 }
 func testServerKeepAliveAfterWriteError(t *testing.T, mode testMode) {
 	const numReq = 3
@@ -5308,7 +5308,7 @@ func testServerRequestContextCancel_ConnClose(t *testing.T, mode testMode) {
 		<-r.Context().Done()
 		close(handlerDone)
 	}))
-	cc, err := cst.tr.NewClientConn(t.Context(), mode.Scheme(), "example.tld:80")
+	cc, err := cst.tr.NewClientConn(synctest.Context(t), mode.Scheme(), "example.tld:80")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5906,7 +5906,7 @@ func TestConcurrentServerServe(t *testing.T) {
 }
 
 func TestServerIdleTimeout(t *testing.T) {
-	runSynctest(t, testServerIdleTimeout, []testMode{http1Mode})
+	runWithFakeTime(t, testServerIdleTimeout, []testMode{http1Mode})
 }
 func testServerIdleTimeout(t *testing.T, mode testMode) {
 	readHeaderTimeout := 1 * time.Second
@@ -6159,7 +6159,7 @@ func TestServerCloseDeadlock(t *testing.T) {
 // Issue 17717: tests that Server.SetKeepAlivesEnabled is respected by
 // HTTP/1, HTTP/2, and HTTP/3.
 func TestServerKeepAlivesEnabled(t *testing.T) {
-	runSynctest(t, testServerKeepAlivesEnabled)
+	runWithFakeTime(t, testServerKeepAlivesEnabled)
 }
 func testServerKeepAlivesEnabled(t *testing.T, mode testMode) {
 	cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {}))
@@ -6247,7 +6247,7 @@ func testServerCancelsReadTimeoutWhenIdle(t *testing.T, mode testMode) {
 // beginning of a request has been received, rather than including time the
 // connection spent idle.
 func TestServerCancelsReadHeaderTimeoutWhenIdle(t *testing.T) {
-	runSynctest(t, testServerCancelsReadHeaderTimeoutWhenIdle, []testMode{http1Mode})
+	runWithFakeTime(t, testServerCancelsReadHeaderTimeoutWhenIdle, []testMode{http1Mode})
 }
 func testServerCancelsReadHeaderTimeoutWhenIdle(t *testing.T, mode testMode) {
 	timeout := time.Second
@@ -6768,7 +6768,7 @@ func testContentEncodingNoSniffing(t *testing.T, mode testMode) {
 	}
 
 	for _, tt := range settings {
-		synctest.Subtest(t, tt.name, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.name, func(t *testing.T) {
 			cst := newClientServerTest(t, mode, HandlerFunc(func(rw ResponseWriter, r *Request) {
 				if tt.contentEncoding != nil {
 					rw.Header().Set("Content-Encoding", tt.contentEncoding.(string))
@@ -6831,7 +6831,7 @@ func testTimeoutHandlerSuperfluousLogs(t *testing.T, mode testMode) {
 	}
 
 	for _, tt := range tests {
-		synctest.Subtest(t, tt.name, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.name, func(t *testing.T) {
 			exitHandler := make(chan bool, 1)
 			defer close(exitHandler)
 			lastLine := make(chan int, 1)
@@ -7083,11 +7083,11 @@ func TestQuerySemicolon(t *testing.T) {
 
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
 		for _, tt := range tests {
-			synctest.Subtest(t, tt.query+"/allow=false", func(t *testing.T) {
+			synctest.RunSubtest(t, tt.query+"/allow=false", func(t *testing.T) {
 				allowSemicolons := false
 				testQuerySemicolon(t, mode, tt.query, tt.xNoSemicolons, allowSemicolons, tt.expectParseFormErr)
 			})
-			synctest.Subtest(t, tt.query+"/allow=true", func(t *testing.T) {
+			synctest.RunSubtest(t, tt.query+"/allow=true", func(t *testing.T) {
 				allowSemicolons, expectParseFormErr := true, false
 				testQuerySemicolon(t, mode, tt.query, tt.xWithSemicolons, allowSemicolons, expectParseFormErr)
 			})
@@ -7343,8 +7343,8 @@ func TestHeadBody(t *testing.T) {
 	const identityMode = false
 	const chunkedMode = true
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
-		synctest.Subtest(t, "identity", func(t *testing.T) { testHeadBody(t, mode, identityMode, "HEAD") })
-		synctest.Subtest(t, "chunked", func(t *testing.T) { testHeadBody(t, mode, chunkedMode, "HEAD") })
+		synctest.RunSubtest(t, "identity", func(t *testing.T) { testHeadBody(t, mode, identityMode, "HEAD") })
+		synctest.RunSubtest(t, "chunked", func(t *testing.T) { testHeadBody(t, mode, chunkedMode, "HEAD") })
 	})
 }
 
@@ -7352,8 +7352,8 @@ func TestGetBody(t *testing.T) {
 	const identityMode = false
 	const chunkedMode = true
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
-		synctest.Subtest(t, "identity", func(t *testing.T) { testHeadBody(t, mode, identityMode, "GET") })
-		synctest.Subtest(t, "chunked", func(t *testing.T) { testHeadBody(t, mode, chunkedMode, "GET") })
+		synctest.RunSubtest(t, "identity", func(t *testing.T) { testHeadBody(t, mode, identityMode, "GET") })
+		synctest.RunSubtest(t, "chunked", func(t *testing.T) { testHeadBody(t, mode, chunkedMode, "GET") })
 	})
 }
 
@@ -7735,7 +7735,7 @@ func TestServerHTTP2Disabled(t *testing.T) {
 		srv.Protocols.SetHTTP1(true)
 		go srv.ServeTLS(li, "", "")
 		synctest.Wait()
-		srv.Shutdown(t.Context())
+		srv.Shutdown(synctest.Context(t))
 	})
 }
 

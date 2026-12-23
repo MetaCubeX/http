@@ -25,7 +25,7 @@ func testTransportNewClientConnRoundTrip(t *testing.T, mode testMode) {
 	}))
 
 	scheme := mode.Scheme() // http or https
-	cc, err := cst.tr.NewClientConn(t.Context(), scheme, "example.tld:"+scheme)
+	cc, err := cst.tr.NewClientConn(synctest.Context(t), scheme, "example.tld:"+scheme)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func testTransportNewClientConnRoundTrip(t *testing.T, mode testMode) {
 // send an HTTP/2 PING frame, and verifies that a successful ping
 // returns a non-nil Response with a NoBody body (see go.dev/issue/81206).
 func TestClientConnPing(t *testing.T) {
-	runSynctest(t, testClientConnPing)
+	runWithFakeTime(t, testClientConnPing)
 }
 func testClientConnPing(t *testing.T, mode testMode) {
 	_, cc := newClientConnTest(t, mode, nil)
@@ -105,7 +105,7 @@ func newClientConnTest(t testing.TB, mode testMode, h http.HandlerFunc, opts ...
 		h = func(w http.ResponseWriter, req *http.Request) {}
 	}
 	cst := newClientServerTest(t, mode, h, opts...)
-	cc, err := cst.tr.NewClientConn(t.Context(), mode.Scheme(), "example.tld:1234")
+	cc, err := cst.tr.NewClientConn(synctest.Context(t), mode.Scheme(), "example.tld:1234")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func newClientConnTest(t testing.TB, mode testMode, h http.HandlerFunc, opts ...
 func TestClientConnReserveAll(t *testing.T) {
 	// HTTP/3 ClientConn.Available is intentionally unbounded, unlike HTTP/1
 	// and HTTP/2.
-	runSynctest(t, testClientConnReserveAll, testSkipMode{http3Mode})
+	runWithFakeTime(t, testClientConnReserveAll, testSkipMode{http3Mode})
 }
 func testClientConnReserveAll(t *testing.T, mode testMode) {
 	cst, cc := newClientConnTest(t, mode, nil, func(s *http.Server) {
@@ -161,7 +161,7 @@ func testClientConnReserveAll(t *testing.T, mode testMode) {
 // TestClientConnReserveParallel starts concurrent goroutines which reserve every
 // concurrency slot on a connection.
 func TestClientConnReserveParallel(t *testing.T) {
-	runSynctest(t, testClientConnReserveParallel, testSkipMode{http3Mode})
+	runWithFakeTime(t, testClientConnReserveParallel, testSkipMode{http3Mode})
 }
 func testClientConnReserveParallel(t *testing.T, mode testMode) {
 	_, cc := newClientConnTest(t, mode, nil, func(s *http.Server) {
@@ -201,7 +201,7 @@ func testClientConnReserveParallel(t *testing.T, mode testMode) {
 
 // TestClientConnReserveRelease repeatedly reserves and releases concurrency slots.
 func TestClientConnReserveRelease(t *testing.T) {
-	runSynctest(t, testClientConnReserveRelease, testSkipMode{http3Mode})
+	runWithFakeTime(t, testClientConnReserveRelease, testSkipMode{http3Mode})
 }
 func testClientConnReserveRelease(t *testing.T, mode testMode) {
 	_, cc := newClientConnTest(t, mode, nil, func(s *http.Server) {
@@ -263,7 +263,7 @@ func TestClientConnReserveAndConsume(t *testing.T) {
 		// Request context canceled before headers received.
 		name: "cancel",
 		consume: func(t *testing.T, cc *http.ClientConn, mode testMode) {
-			ctx, cancel := context.WithCancel(t.Context())
+			ctx, cancel := context.WithCancel(synctest.Context(t))
 			go func() {
 				req, _ := http.NewRequestWithContext(ctx, "GET", mode.Scheme()+"://example.tld/", nil)
 				_, err := cc.RoundTrip(req)
@@ -300,7 +300,7 @@ func TestClientConnReserveAndConsume(t *testing.T) {
 		h1Closed: true,
 	}} {
 		t.Run(test.name, func(t *testing.T) {
-			runSynctest(t, func(t *testing.T, mode testMode) {
+			runWithFakeTime(t, func(t *testing.T, mode testMode) {
 				donec := make(chan struct{})
 				defer close(donec)
 				handler := func(w http.ResponseWriter, req *http.Request) {
@@ -375,7 +375,7 @@ func TestClientConnReserveAndConsume(t *testing.T) {
 // TestClientConnRoundTripBlocks verifies that RoundTrip blocks until a concurrency
 // slot is available on a connection.
 func TestClientConnRoundTripBlocks(t *testing.T) {
-	runSynctest(t, testClientConnRoundTripBlocks, testSkipMode{http3Mode})
+	runWithFakeTime(t, testClientConnRoundTripBlocks, testSkipMode{http3Mode})
 }
 func testClientConnRoundTripBlocks(t *testing.T, mode testMode) {
 	var handlerCalls atomic.Int64
@@ -424,7 +424,7 @@ func testClientConnRoundTripBlocks(t *testing.T, mode testMode) {
 }
 
 func TestClientConnCloseInStateHook(t *testing.T) {
-	runSynctest(t, testClientConnCloseInStateHook)
+	runWithFakeTime(t, testClientConnCloseInStateHook)
 }
 func testClientConnCloseInStateHook(t *testing.T, mode testMode) {
 	_, cc := newClientConnTest(t, mode, nil)

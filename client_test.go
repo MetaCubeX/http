@@ -562,7 +562,7 @@ func testClientRedirectUseResponse(t *testing.T, mode testMode) {
 func TestClientRedirectNoLocation(t *testing.T) { runNoSynctest(t, testClientRedirectNoLocation) }
 func testClientRedirectNoLocation(t *testing.T, mode testMode) {
 	for _, code := range []int{301, 308} {
-		synctest.Subtest(t, fmt.Sprint(code), func(t *testing.T) {
+		synctest.RunSubtest(t, fmt.Sprint(code), func(t *testing.T) {
 			cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
 				w.Header().Set("Foo", "Bar")
 				w.WriteHeader(code)
@@ -1237,7 +1237,7 @@ func TestStripPasswordFromError(t *testing.T) {
 	}
 }
 
-func TestClientTimeout(t *testing.T) { runSynctest(t, testClientTimeout) }
+func TestClientTimeout(t *testing.T) { runWithFakeTime(t, testClientTimeout) }
 func testClientTimeout(t *testing.T, mode testMode) {
 	sawSlow := false
 	cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
@@ -1289,7 +1289,7 @@ func testClientTimeout(t *testing.T, mode testMode) {
 
 // Client.Timeout firing before getting to the body
 func TestClientTimeout_Headers(t *testing.T) {
-	runSynctest(t, testClientTimeout_Headers)
+	runWithFakeTime(t, testClientTimeout_Headers)
 }
 func testClientTimeout_Headers(t *testing.T, mode testMode) {
 	donec := make(chan bool, 1)
@@ -2161,7 +2161,7 @@ func testClientDoCanceledVsTimeout(t *testing.T, mode testMode) {
 	cases := []string{"timeout", "canceled"}
 
 	for _, name := range cases {
-		synctest.Subtest(t, name, func(t *testing.T) {
+		synctest.RunSubtest(t, name, func(t *testing.T) {
 			var ctx context.Context
 			var cancel func()
 			if name == "timeout" {

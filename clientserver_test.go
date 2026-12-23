@@ -87,6 +87,15 @@ type TBRun[T any] interface {
 // To disable parallel execution, pass the testNotParallel option.
 func runSynctest(t *testing.T, f func(t *testing.T, mode testMode), opts ...any) {
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
+		synctest.Run(t, func(t *testing.T) {
+			f(t, mode)
+		})
+	}, opts...)
+}
+
+// runWithFakeTime is for cases whose assertions depend on virtual time or Wait.
+func runWithFakeTime(t *testing.T, f func(t *testing.T, mode testMode), opts ...any) {
+	runNoSynctest(t, func(t *testing.T, mode testMode) {
 		synctest.Test(t, func(t *testing.T) {
 			f(t, mode)
 		})
@@ -293,7 +302,7 @@ func (cst *clientServerTest) dialNettest() (net.Conn, *nettest.Conn) {
 	if dial == nil {
 		cst.t.Fatalf("tr.Dial(TLS) is not set")
 	}
-	conn, err := dial(cst.t.Context(), "tcp", "example.tld:"+cst.mode.Scheme())
+	conn, err := dial(synctest.Context(cst.t), "tcp", "example.tld:"+cst.mode.Scheme())
 	if err != nil {
 		cst.t.Fatal(err)
 	}
@@ -1233,7 +1242,7 @@ func testStarRequest(t *testing.T, method string, mode testMode) {
 
 // Issue 13957
 func TestTransportDiscardsUnneededConns(t *testing.T) {
-	runSynctest(t, testTransportDiscardsUnneededConns, []testMode{http2Mode})
+	runWithFakeTime(t, testTransportDiscardsUnneededConns, []testMode{http2Mode})
 }
 func testTransportDiscardsUnneededConns(t *testing.T, mode testMode) {
 	cst := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
@@ -1281,8 +1290,8 @@ func testTransportDiscardsUnneededConns(t *testing.T, mode testMode) {
 // tests that Transport doesn't retain a pointer to the provided request.
 func TestTransportGCRequest(t *testing.T) {
 	runNoSynctest(t, func(t *testing.T, mode testMode) {
-		synctest.Subtest(t, "Body", func(t *testing.T) { testTransportGCRequest(t, mode, true) })
-		synctest.Subtest(t, "NoBody", func(t *testing.T) { testTransportGCRequest(t, mode, false) })
+		synctest.RunSubtest(t, "Body", func(t *testing.T) { testTransportGCRequest(t, mode, true) })
+		synctest.RunSubtest(t, "NoBody", func(t *testing.T) { testTransportGCRequest(t, mode, false) })
 	})
 }
 func testTransportGCRequest(t *testing.T, mode testMode, body bool) {
@@ -1911,7 +1920,7 @@ func testEarlyHintsRequest(t *testing.T, mode testMode) {
 // "ConnectionState() tls.ConnectionState" method but is not a *tls.Conn.
 func TestClientServerTLSConnWrapper(t *testing.T) {
 	CondSkipHTTP2(t)
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		protocols := &Protocols{}
 		protocols.SetHTTP1(true)
 		protocols.SetHTTP2(true)

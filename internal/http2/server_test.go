@@ -2810,7 +2810,7 @@ func testServer_Rejects_TLSBadCipher(t *testing.T) {
 }
 
 func TestServer_Advertises_Common_Cipher(t *testing.T) {
-	synctest.Test(t, testServer_Advertises_Common_Cipher)
+	synctest.Run(t, testServer_Advertises_Common_Cipher)
 }
 func testServer_Advertises_Common_Cipher(t *testing.T) {
 	ts := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
@@ -3377,7 +3377,7 @@ func testServerWritesTrailers(t *testing.T, withFlush bool) {
 }
 
 func TestServerWritesUndeclaredTrailers(t *testing.T) {
-	synctest.Test(t, testServerWritesUndeclaredTrailers)
+	synctest.Run(t, testServerWritesUndeclaredTrailers)
 }
 func testServerWritesUndeclaredTrailers(t *testing.T) {
 	const trailer = "Trailer-Header"
@@ -3652,7 +3652,7 @@ func (he *hpackEncoder) encodeHeaderRaw(t *testing.T, headers ...string) []byte 
 
 // golang.org/issue/14030
 func TestExpect100ContinueAfterHandlerWrites(t *testing.T) {
-	synctest.Test(t, testExpect100ContinueAfterHandlerWrites)
+	synctest.Run(t, testExpect100ContinueAfterHandlerWrites)
 }
 func testExpect100ContinueAfterHandlerWrites(t *testing.T) {
 	const msg = "Hello"
@@ -4267,7 +4267,7 @@ func testRequestBodyReadCloseRace(t *testing.T) {
 	}
 }
 
-func TestIssue20704Race(t *testing.T) { synctest.Test(t, testIssue20704Race) }
+func TestIssue20704Race(t *testing.T) { synctest.Run(t, testIssue20704Race) }
 func testIssue20704Race(t *testing.T) {
 	if testing.Short() && os.Getenv("GO_BUILDER_NAME") == "" {
 		t.Skip("skipping in short mode")
@@ -4909,7 +4909,7 @@ func TestServerInitialFlowControlWindow(t *testing.T) {
 // Terminating the request stream on the client causes Write to return.
 // We should not access the slice after this point.
 func TestServerWriteDoesNotRetainBufferAfterReturn(t *testing.T) {
-	synctest.Test(t, testServerWriteDoesNotRetainBufferAfterReturn)
+	synctest.Run(t, testServerWriteDoesNotRetainBufferAfterReturn)
 }
 func testServerWriteDoesNotRetainBufferAfterReturn(t *testing.T) {
 	donec := make(chan struct{})
@@ -4950,7 +4950,7 @@ func testServerWriteDoesNotRetainBufferAfterReturn(t *testing.T) {
 // Shutting down the Server causes Write to return.
 // We should not access the slice after this point.
 func TestServerWriteDoesNotRetainBufferAfterServerClose(t *testing.T) {
-	synctest.Test(t, testServerWriteDoesNotRetainBufferAfterServerClose)
+	synctest.Run(t, testServerWriteDoesNotRetainBufferAfterServerClose)
 }
 func testServerWriteDoesNotRetainBufferAfterServerClose(t *testing.T) {
 	donec := make(chan struct{}, 1)
@@ -5219,7 +5219,7 @@ func testServerRequestCancelOnError(t *testing.T) {
 }
 
 func TestServerSetReadWriteDeadlineRace(t *testing.T) {
-	synctest.Test(t, testServerSetReadWriteDeadlineRace)
+	synctest.Run(t, testServerSetReadWriteDeadlineRace)
 }
 func testServerSetReadWriteDeadlineRace(t *testing.T) {
 	ts := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {

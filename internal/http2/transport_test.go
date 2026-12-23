@@ -1046,7 +1046,7 @@ func testTransport101SwitchingProtocols(t *testing.T) {
 	tc := newTestClientConn(t)
 	tc.greet()
 
-	ctx := httptrace.WithClientTrace(t.Context(), {
+	ctx := httptrace.WithClientTrace(synctest.Context(t), {
 		Got1xxResponse: func(code int, header textproto.MIMEHeader) error {
 			t.Errorf("Got1xxResponse called with code %v", code)
 			return nil
@@ -2785,7 +2785,7 @@ func (b byteAndEOFReader) Read(p []byte) (n int, err error) {
 // which returns (non-0, io.EOF) and also needs to set the ContentLength
 // explicitly.
 func TestTransportBodyDoubleEndStream(t *testing.T) {
-	synctest.Test(t, testTransportBodyDoubleEndStream)
+	synctest.Run(t, testTransportBodyDoubleEndStream)
 }
 func testTransportBodyDoubleEndStream(t *testing.T) {
 	ts := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
@@ -4071,7 +4071,7 @@ func testClientConnShutdownCancel(t *testing.T) {
 	rt := tc.roundTrip(req)
 	tc.wantFrameType(FrameHeaders)
 
-	ctx, cancel := context.WithCancel(t.Context())
+	ctx, cancel := context.WithCancel(synctest.Context(t))
 	var shutdownErr error
 	go func() {
 		shutdownErr = tc.cc.Shutdown(ctx)
@@ -4890,7 +4890,7 @@ func TestTransportContentLengthWithoutBody(t *testing.T) {
 }
 
 func TestTransportCloseResponseBodyWhileRequestBodyHangs(t *testing.T) {
-	synctest.Test(t, testTransportCloseResponseBodyWhileRequestBodyHangs)
+	synctest.Run(t, testTransportCloseResponseBodyWhileRequestBodyHangs)
 }
 func testTransportCloseResponseBodyWhileRequestBodyHangs(t *testing.T) {
 	ts := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
@@ -4915,7 +4915,7 @@ func testTransportCloseResponseBodyWhileRequestBodyHangs(t *testing.T) {
 	pw.Close()
 }
 
-func TestTransport300ResponseBody(t *testing.T) { synctest.Test(t, testTransport300ResponseBody) }
+func TestTransport300ResponseBody(t *testing.T) { synctest.Run(t, testTransport300ResponseBody) }
 func testTransport300ResponseBody(t *testing.T) {
 	reqc := make(chan struct{})
 	body := []byte("response body")
@@ -5206,7 +5206,7 @@ func TestDialRaceResumesDial(t *testing.T) {
 	ctx1, cancel1 := context.WithCancel(context.Background())
 	defer cancel1()
 	req1 := req.WithContext(ctx1)
-	ctx2 := t.Context()
+	ctx2 := synctest.Context(t)
 	req2 := req.WithContext(ctx2)
 	errCh := make(chan error)
 	go func() {
@@ -5296,7 +5296,7 @@ func TestIssue66763Race(t *testing.T) {
 		// Creating the client conn may succeed or fail,
 		// depending on when the idle timeout happens.
 		// Either way, the idle timeout will close the net.Conn.
-		conn, err := tr.NewClientConn(t.Context(), "http", ts.URL)
+		conn, err := tr.NewClientConn(synctest.Context(t), "http", ts.URL)
 		close(donec)
 		if err == nil {
 			conn.Close()
@@ -6041,7 +6041,7 @@ func TestTransportInitialRequestsExceedConcurrencyLimit(t *testing.T) {
 		rts := make([]*testRoundTrip, numReqs)
 		for i := range numReqs {
 			req, _ := http.NewRequestWithContext(
-				httptrace.WithClientTrace(t.Context(), trace),
+				httptrace.WithClientTrace(synctest.Context(t), trace),
 				"GET", fmt.Sprintf("https://dummy.tld/%d", i), nil,
 			)
 			rts[i] = tt.roundTrip(req)
@@ -6092,7 +6092,7 @@ func TestTransportInitialRequestsExceedConcurrencyLimit(t *testing.T) {
 		rts := make([]*testRoundTrip, numReqs)
 		for i := range numReqs {
 			req, _ := http.NewRequestWithContext(
-				httptrace.WithClientTrace(t.Context(), trace),
+				httptrace.WithClientTrace(synctest.Context(t), trace),
 				"GET", fmt.Sprintf("https://dummy.tld/%d", i), nil,
 			)
 			rts[i] = tt.roundTrip(req)
@@ -6147,7 +6147,7 @@ func TestTransportStreamIDExhaustion(t *testing.T) {
 		tc1.cc.TestSetNextStreamID(lastStreamID)
 
 		// First request uses the last valid stream ID on tc1.
-		req1, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/1", nil)
+		req1, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/1", nil)
 		rt1 := tt.roundTrip(req1)
 		tc1.wantHeaders(wantHeader{
 			streamID:  lastStreamID,
@@ -6155,7 +6155,7 @@ func TestTransportStreamIDExhaustion(t *testing.T) {
 		})
 
 		// Second request sees tc1 has exhausted stream IDs and dials a new connection.
-		req2, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/2", nil)
+		req2, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/2", nil)
 		rt2 := tt.roundTrip(req2)
 
 		tc2 := tt.getConn()
@@ -6196,13 +6196,13 @@ func TestTransportUnblockPendingRequestOnUnusableConn(t *testing.T) {
 		tc1 := tt.getConn()
 		tc1.greet(Setting{ID: SettingMaxConcurrentStreams, Val: 1})
 
-		req1, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/1", nil)
+		req1, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/1", nil)
 		rt1 := tt.roundTrip(req1)
 		defer rt1.cancel()
 		hf1 := readFrame[*HeadersFrame](t, tc1)
 
 		// Second request blocks waiting for a concurrency slot on tc1.
-		req2, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/2", nil)
+		req2, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/2", nil)
 		rt2 := tt.roundTrip(req2)
 		defer rt2.cancel()
 		tc1.wantIdle()
@@ -6244,19 +6244,19 @@ func TestTransportUnblockPendingRequestOnUnusableConn(t *testing.T) {
 		})
 		tc.greet(Setting{ID: SettingMaxConcurrentStreams, Val: 1})
 
-		req1, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/1", nil)
+		req1, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/1", nil)
 		rt1 := tc.roundTrip(req1)
 		defer rt1.cancel()
 		hf1 := readFrame[*HeadersFrame](t, tc)
 
-		req2, _ := http.NewRequestWithContext(t.Context(), "GET", "https://dummy.tld/2", nil)
+		req2, _ := http.NewRequestWithContext(synctest.Context(t), "GET", "https://dummy.tld/2", nil)
 		rt2 := tc.roundTrip(req2)
 		defer rt2.cancel()
 		tc.wantIdle()
 
 		shutdownDone := make(chan error, 1)
 		go func() {
-			shutdownDone <- tc.cc.Shutdown(t.Context())
+			shutdownDone <- tc.cc.Shutdown(synctest.Context(t))
 		}()
 		tc.wantFrameType(FrameGoAway)
 		synctest.Wait()

@@ -231,7 +231,7 @@ func testContentTypeWithVariousSources(t *testing.T, mode testMode) {
 			}
 		},
 	}} {
-		synctest.Subtest(t, test.name, func(t *testing.T) {
+		synctest.RunSubtest(t, test.name, func(t *testing.T) {
 			cst := newClientServerTest(t, mode, HandlerFunc(test.handler))
 
 			resp, err := cst.c.Get(cst.ts.URL)

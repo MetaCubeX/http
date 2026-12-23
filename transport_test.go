@@ -203,7 +203,7 @@ func testTransportKeepAlives(t *testing.T, mode testMode) {
 }
 
 func TestTransportConnectionCloseOnResponse(t *testing.T) {
-	runSynctest(t, testTransportConnectionCloseOnResponse)
+	runWithFakeTime(t, testTransportConnectionCloseOnResponse)
 }
 func testTransportConnectionCloseOnResponse(t *testing.T, mode testMode) {
 	var mu sync.Mutex
@@ -381,7 +381,7 @@ func testTransportRespectRequestWantsClose(t *testing.T, mode testMode) {
 	}
 
 	for _, tc := range tests {
-		synctest.Subtest(t, fmt.Sprintf("DisableKeepAlive=%v,RequestClose=%v", tc.disableKeepAlives, tc.close),
+		synctest.RunSubtest(t, fmt.Sprintf("DisableKeepAlive=%v,RequestClose=%v", tc.disableKeepAlives, tc.close),
 			func(t *testing.T) {
 				ts := newClientServerTest(t, mode, hostPortHandler).ts
 
@@ -743,7 +743,7 @@ func testTransportMaxConnsPerHost(t *testing.T, mode testMode) {
 // Test that the Transport notices when a server hangs up on its
 // unexpectedly (a keep-alive connection is closed).
 func TestTransportServerClosingUnexpectedly(t *testing.T) {
-	runSynctest(t, testTransportServerClosingUnexpectedly, []testMode{http1Mode})
+	runWithFakeTime(t, testTransportServerClosingUnexpectedly, []testMode{http1Mode})
 }
 func testTransportServerClosingUnexpectedly(t *testing.T, mode testMode) {
 	ts := newClientServerTest(t, mode, hostPortHandler).ts
@@ -2423,7 +2423,7 @@ func testTransportConcurrency(t *testing.T, mode testMode) {
 }
 
 func TestIssue4191_InfiniteGetTimeout(t *testing.T) {
-	runSynctest(t, testIssue4191_InfiniteGetTimeout, testSkipMode{http3Mode})
+	runWithFakeTime(t, testIssue4191_InfiniteGetTimeout, testSkipMode{http3Mode})
 }
 func testIssue4191_InfiniteGetTimeout(t *testing.T, mode testMode) {
 	mux := NewServeMux()
@@ -2451,7 +2451,7 @@ func testIssue4191_InfiniteGetTimeout(t *testing.T, mode testMode) {
 }
 
 func TestIssue4191_InfiniteGetToPutTimeout(t *testing.T) {
-	runSynctest(t, testIssue4191_InfiniteGetToPutTimeout, []testMode{http1Mode})
+	runWithFakeTime(t, testIssue4191_InfiniteGetToPutTimeout, []testMode{http1Mode})
 }
 func testIssue4191_InfiniteGetToPutTimeout(t *testing.T, mode testMode) {
 	mux := NewServeMux()
@@ -2480,7 +2480,7 @@ func testIssue4191_InfiniteGetToPutTimeout(t *testing.T, mode testMode) {
 
 	getConn.SetDeadline(time.Now().Add(5 * time.Millisecond))
 
-	req, err := NewRequestWithContext(t.Context(), "PUT", cst.ts.URL+"/put", sres.Body)
+	req, err := NewRequestWithContext(synctest.Context(t), "PUT", cst.ts.URL+"/put", sres.Body)
 	if err != nil {
 		sres.Body.Close()
 		t.Fatalf("NewRequest: %v", err)
@@ -2719,7 +2719,7 @@ func testClientConnCancelRequest(t *testing.T, test cancelTest) {
 	}))
 	defer close(unblockc)
 
-	conn, err := cst.tr.NewClientConn(t.Context(), test.mode.Scheme(), "example.tld:80")
+	conn, err := cst.tr.NewClientConn(synctest.Context(t), test.mode.Scheme(), "example.tld:80")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2894,7 +2894,7 @@ func testClientConnCancelRequestWithBody(t *testing.T, test cancelTest) {
 	}))
 	defer close(unblockc)
 
-	conn, err := cst.tr.NewClientConn(t.Context(), test.mode.Scheme(), "example.tld:80")
+	conn, err := cst.tr.NewClientConn(synctest.Context(t), test.mode.Scheme(), "example.tld:80")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3018,7 +3018,7 @@ func testTransportCloseResponseBody(t *testing.T, mode testMode) {
 	})
 
 	c := ts.Client()
-	req, _ := NewRequestWithContext(t.Context(), "GET", ts.URL, nil)
+	req, _ := NewRequestWithContext(synctest.Context(t), "GET", ts.URL, nil)
 	res, err := c.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -4171,7 +4171,7 @@ func TestRoundTripReturnsProxyError(t *testing.T) {
 func TestTransportIdleConnRacesRequest(t *testing.T) {
 	// Use unencrypted HTTP/2, since the *tls.Conn interfers with our ability to
 	// block the connection closing.
-	runSynctest(t, testTransportIdleConnRacesRequest, []testMode{http1Mode, http2UnencryptedMode})
+	runWithFakeTime(t, testTransportIdleConnRacesRequest, []testMode{http1Mode, http2UnencryptedMode})
 }
 func testTransportIdleConnRacesRequest(t *testing.T, mode testMode) {
 	timeout := 1 * time.Millisecond
@@ -4198,7 +4198,7 @@ func testTransportIdleConnRacesRequest(t *testing.T, mode testMode) {
 	//
 	// Make a request and cancel it before the dial completes.
 	// Then complete the dial.
-	ctx, cancel := context.WithCancel(t.Context())
+	ctx, cancel := context.WithCancel(synctest.Context(t))
 	go func() {
 		req, _ := NewRequestWithContext(ctx, "GET", cst.ts.URL, nil)
 		resp, err := cst.c.Do(req)
@@ -4250,7 +4250,7 @@ func (c *blockCloseConn) Close() error {
 }
 
 func TestTransportRemovesConnsAfterIdle(t *testing.T) {
-	runSynctest(t, testTransportRemovesConnsAfterIdle)
+	runWithFakeTime(t, testTransportRemovesConnsAfterIdle)
 }
 func testTransportRemovesConnsAfterIdle(t *testing.T, mode testMode) {
 	timeout := 1 * time.Second
@@ -4296,7 +4296,7 @@ func testTransportRemovesConnsAfterIdle(t *testing.T, mode testMode) {
 }
 
 func TestTransportRemovesConnsAfterBroken(t *testing.T) {
-	runSynctest(t, testTransportRemovesConnsAfterBroken)
+	runWithFakeTime(t, testTransportRemovesConnsAfterBroken)
 }
 func testTransportRemovesConnsAfterBroken(t *testing.T, mode testMode) {
 	trFunc := func(tr *Transport) {
@@ -4374,7 +4374,7 @@ func testTransportResponseCancelRace(t *testing.T, mode testMode) {
 	})).ts
 	tr := ts.Client().Transport.(*Transport)
 
-	ctx, cancel := context.WithCancel(t.Context())
+	ctx, cancel := context.WithCancel(synctest.Context(t))
 	req, err := NewRequestWithContext(ctx, "GET", ts.URL, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -4408,7 +4408,7 @@ func TestTransportContentEncodingCaseInsensitive(t *testing.T) {
 }
 func testTransportContentEncodingCaseInsensitive(t *testing.T, mode testMode) {
 	for _, ce := range []string{"gzip", "GZIP"} {
-		synctest.Subtest(t, ce, func(t *testing.T) {
+		synctest.RunSubtest(t, ce, func(t *testing.T) {
 			const encodedString = "Hello Gopher"
 			ts := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {
 				w.Header().Set("Content-Encoding", ce)
@@ -4437,7 +4437,7 @@ func testTransportContentEncodingCaseInsensitive(t *testing.T, mode testMode) {
 
 // https://go.dev/issue/49621
 func TestConnClosedBeforeRequestIsWritten(t *testing.T) {
-	runSynctest(t, testConnClosedBeforeRequestIsWritten, testNotParallel, []testMode{http1Mode})
+	runWithFakeTime(t, testConnClosedBeforeRequestIsWritten, testNotParallel, []testMode{http1Mode})
 }
 func testConnClosedBeforeRequestIsWritten(t *testing.T, mode testMode) {
 	ts := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {}),
@@ -4803,7 +4803,7 @@ func testTransportReuseConnEmptyResponseBody(t *testing.T, mode testMode) {
 
 // Issue 13839
 func TestNoCrashReturningTransportAltConn(t *testing.T) {
-	synctest.Test(t, testNoCrashReturningTransportAltConn)
+	synctest.Run(t, testNoCrashReturningTransportAltConn)
 }
 func testNoCrashReturningTransportAltConn(t *testing.T) {
 	cert, err := tls.X509KeyPair(testcert.LocalhostCert, testcert.LocalhostKey)
@@ -5775,7 +5775,7 @@ func TestTransportCheckContextDoneEarly(t *testing.T) {
 // This is the test variant that times out before the server replies with
 // any response headers.
 func TestClientTimeoutKillsConn_BeforeHeaders(t *testing.T) {
-	runSynctest(t, testClientTimeoutKillsConn_BeforeHeaders, []testMode{http1Mode})
+	runWithFakeTime(t, testClientTimeoutKillsConn_BeforeHeaders, []testMode{http1Mode})
 }
 func testClientTimeoutKillsConn_BeforeHeaders(t *testing.T, mode testMode) {
 	timeout := 1 * time.Millisecond
@@ -5839,7 +5839,7 @@ func testClientTimeoutKillsConn_BeforeHeaders(t *testing.T, mode testMode) {
 // This is the test variant that has the server send response headers
 // first, and time out during the write of the response body.
 func TestClientTimeoutKillsConn_AfterHeaders(t *testing.T) {
-	runSynctest(t, testClientTimeoutKillsConn_AfterHeaders, []testMode{http1Mode})
+	runWithFakeTime(t, testClientTimeoutKillsConn_AfterHeaders, []testMode{http1Mode})
 }
 func testClientTimeoutKillsConn_AfterHeaders(t *testing.T, mode testMode) {
 	inHandler := make(chan bool)
@@ -6046,7 +6046,7 @@ func testTransportCONNECTBidi(t *testing.T, mode testMode) {
 }
 
 func TestTransportCONNECTRejected(t *testing.T) {
-	runSynctest(t, testTransportCONNECTRejected, []testMode{http1Mode})
+	runWithFakeTime(t, testTransportCONNECTRejected, []testMode{http1Mode})
 }
 func testTransportCONNECTRejected(t *testing.T, mode testMode) {
 	tt := newHTTP1TransportTest(t)
@@ -6527,7 +6527,7 @@ func testTransportClosesBodyOnInvalidRequests(t *testing.T, mode testMode) {
 	}
 
 	for _, tt := range tests {
-		synctest.Subtest(t, tt.name, func(t *testing.T) {
+		synctest.RunSubtest(t, tt.name, func(t *testing.T) {
 			var bc bodyCloser
 			req := tt.req
 			req.Body = &bc
@@ -7317,7 +7317,7 @@ func testValidateClientRequestTrailers(t *testing.T, mode testMode) {
 
 	for i, tt := range cases {
 		testName := fmt.Sprintf("%s%d", mode, i)
-		synctest.Subtest(t, testName, func(t *testing.T) {
+		synctest.RunSubtest(t, testName, func(t *testing.T) {
 			req, err := NewRequest("GET", cst.URL, nil)
 			if err != nil {
 				t.Fatal(err)

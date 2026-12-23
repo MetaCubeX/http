@@ -355,7 +355,7 @@ func TestClientExampleCom(t *testing.T) {
 }
 
 func TestServerInMemoryNetwork(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		ts := NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		}))
 
@@ -397,7 +397,7 @@ func TestServerNilHandler(t *testing.T) {
 }
 
 func TestServerPanicErrAbortHandler(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
+	synctest.Run(t, func(t *testing.T) {
 		ts := NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			panic(http.ErrAbortHandler)
 		}))
@@ -411,7 +411,7 @@ func TestServerPanicErrAbortHandler(t *testing.T) {
 
 func TestServerPanicFailsTest(t *testing.T) {
 	runTest(t, func() {
-		synctest.Test(t, func(t *testing.T) {
+		synctest.Run(t, func(t *testing.T) {
 			ts := NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				panic("PANIC MESSAGE")
 			}))

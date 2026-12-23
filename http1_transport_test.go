@@ -112,7 +112,7 @@ func (tt *http1TransportTest) newClientConn(scheme, address string) (*http.Clien
 		err        = errors.New("still running")
 	)
 	go func() {
-		clientConn, err = tt.tr.NewClientConn(t.Context(), scheme, address)
+		clientConn, err = tt.tr.NewClientConn(synctest.Context(t), scheme, address)
 	}()
 	synctest.Wait()
 	netConn := tt.wantDial("tcp", address).connect()
@@ -195,7 +195,7 @@ func (tt *http1TransportTestDialer) dialContext(ctx context.Context, network, ad
 	select {
 	case res := <-dial.resultc:
 		return res.conn, res.err
-	case <-tt.t.Context().Done():
+	case <-synctest.Context(tt.t).Done():
 		return nil, errors.New("test ended")
 	}
 }

@@ -5955,7 +5955,9 @@ func TestServerAuthorityAndHostHeader(t *testing.T) {
 				":scheme", "https",
 				":path", "/",
 			}
-			for _, k := range slices.Sorted(maps.Keys(test.h)) {
+			keys := maps.Keys(test.h)
+			slices.Sort(keys)
+			for _, k := range keys {
 				for _, v := range test.h[k] {
 					h = append(h, k, v)
 				}

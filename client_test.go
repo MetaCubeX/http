@@ -16,7 +16,6 @@ import (
 	. "github.com/metacubex/http"
 	"github.com/metacubex/http/cookiejar"
 	"github.com/metacubex/http/httptest"
-	"internal/testenv"
 	"io"
 	"log"
 	"net"
@@ -1327,7 +1326,7 @@ func testClientTimeout_Headers(t *testing.T, mode testMode) {
 	}
 	if got := ne.Error(); !strings.Contains(got, "Client.Timeout exceeded") {
 		if runtime.GOOS == "windows" && runtime.GOARCH == "arm64" {
-			testenv.SkipFlaky(t, 43120)
+			t.Skip("flaky on this platform (Go issue 43120)")
 		}
 		t.Errorf("error string = %q; missing timeout substring", got)
 	}

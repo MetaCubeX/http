@@ -25,7 +25,6 @@ import (
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/nettest"
 	"github.com/metacubex/http/internal/testcert"
-	"internal/testenv"
 	"io"
 	"log"
 	"math/rand"
@@ -33,6 +32,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -2270,7 +2270,7 @@ func TestServerUnreadRequestBodyLittle(t *testing.T) {
 // and close the connection.
 func TestServerUnreadRequestBodyLarge(t *testing.T) {
 	t.Parallel()
-	if testing.Short() && testenv.Builder() == "" {
+	if testing.Short() {
 		t.Log("skipping in short mode")
 	}
 	conn := new(testConn)
@@ -2404,7 +2404,7 @@ var handlerBodyCloseTests = [...]handlerBodyCloseTest{
 
 func TestHandlerBodyClose(t *testing.T) {
 	t.Parallel()
-	if testing.Short() && testenv.Builder() == "" {
+	if testing.Short() {
 		t.Skip("skipping in -short mode")
 	}
 	for i, tt := range handlerBodyCloseTests {
@@ -5513,7 +5513,7 @@ func BenchmarkServer(b *testing.B) {
 	defer ts.Close()
 	b.StartTimer()
 
-	cmd := testenv.Command(b, os.Args[0], "-test.run=^$", "-test.bench=^BenchmarkServer$")
+	cmd := exec.Command(os.Args[0], "-test.run=^$", "-test.bench=^BenchmarkServer$")
 	cmd.Env = append([]string{
 		fmt.Sprintf("GO_TEST_BENCH_CLIENT_N=%d", b.N),
 		fmt.Sprintf("GO_TEST_BENCH_SERVER_URL=%s", ts.URL),
@@ -5592,7 +5592,7 @@ func startClientBenchmarkServer(b *testing.B, handler Handler) string {
 
 	// Start server process.
 	ctx, cancel := context.WithCancel(context.Background())
-	cmd := testenv.CommandContext(b, ctx, os.Args[0], "-test.run=^$", "-test.bench=^"+b.Name()+"$")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^$", "-test.bench=^"+b.Name()+"$")
 	cmd.Env = append(cmd.Environ(), "GO_TEST_BENCH_SERVER=yes")
 	cmd.Stderr = os.Stderr
 	stdout, err := cmd.StdoutPipe()
@@ -6289,7 +6289,7 @@ func TestServerDuplicateBackgroundRead(t *testing.T) {
 }
 func testServerDuplicateBackgroundRead(t *testing.T, mode testMode) {
 	if runtime.GOOS == "netbsd" && runtime.GOARCH == "arm" {
-		testenv.SkipFlaky(t, 24826)
+		t.Skip("flaky on this platform (Go issue 24826)")
 	}
 
 	goroutines := 5

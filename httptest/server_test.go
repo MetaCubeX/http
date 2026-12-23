@@ -7,10 +7,10 @@ package httptest
 import (
 	"bufio"
 	"github.com/metacubex/http"
-	"internal/testenv"
 	"io"
 	"net"
 	"os"
+	"os/exec"
 	"regexp"
 	"strings"
 	"sync"
@@ -429,9 +429,8 @@ func runTest(t *testing.T, f func(), pattern string) {
 	}
 	t.Helper()
 	re := regexp.MustCompile(pattern)
-	testenv.MustHaveExec(t)
-	cmd := testenv.Command(t, testenv.Executable(t), "-test.run=^"+regexp.QuoteMeta(t.Name())+"$", "-test.count=1")
-	cmd = testenv.CleanCmdEnv(cmd)
+	cmd := exec.Command(os.Args[0], "-test.run=^"+regexp.QuoteMeta(t.Name())+"$", "-test.count=1")
+	cmd.Env = os.Environ()
 	cmd.Env = append(cmd.Env, "GO_WANT_HELPER_PROCESS=1")
 	out, _ := cmd.CombinedOutput()
 	if !re.Match(out) {

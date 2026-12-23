@@ -11,8 +11,8 @@ import (
 	"github.com/google/pprof/profile"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
-	"internal/testenv"
 	"io"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"runtime/pprof"
@@ -156,7 +156,7 @@ func mutexHog(duration time.Duration, hogger func(mu1, mu2 *sync.Mutex, start ti
 
 func TestDeltaProfile(t *testing.T) {
 	if strings.HasPrefix(runtime.GOARCH, "arm") {
-		testenv.SkipFlaky(t, 50218)
+		t.Skip("flaky on this platform (Go issue 50218)")
 	}
 
 	rate := runtime.SetMutexProfileFraction(1)
@@ -274,14 +274,12 @@ func TestDeltaProfileEmptyBase(t *testing.T) {
 		t.Skip("skipping in -short mode")
 	}
 
-	testenv.MustHaveGoRun(t)
-
-	gotool, err := testenv.GoTool()
+	gotool, err := exec.LookPath("go")
 	if err != nil {
 		t.Fatalf("error finding go tool: %v", err)
 	}
 
-	out, err := testenv.Command(t, gotool, "run", filepath.Join("testdata", "delta_mutex.go")).CombinedOutput()
+	out, err := exec.Command(gotool, "run", filepath.Join("testdata", "delta_mutex.go")).CombinedOutput()
 	if err != nil {
 		t.Fatalf("error running profile collection: %v\noutput: %s", err, out)
 	}

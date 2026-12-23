@@ -6,11 +6,13 @@ package http2
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"reflect"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"unsafe"
 
 	"github.com/metacubex/http/http2/hpack"
@@ -19,6 +21,18 @@ import (
 func testFramer() (*Framer, *bytes.Buffer) {
 	buf := new(bytes.Buffer)
 	return NewFramer(buf, buf), buf
+}
+
+func TestUnderlyingStreamError(t *testing.T) {
+	underlying := StreamError{StreamID: 1, Code: ErrCodeCancel}
+	// Fail at the header, then at the payload of a one-byte DATA frame.
+	for _, prefix := range []string{"", "\x00\x00\x01\x00\x00\x00\x00\x00\x01"} {
+		r := io.MultiReader(strings.NewReader(prefix), iotest.ErrReader(underlying))
+		_, err := NewFramer(nil, r).ReadFrame()
+		if !terminalReadFrameError(err) || !errors.Is(err, underlying) {
+			t.Fatalf("after %d bytes: got %T %v, want terminal wrapped StreamError", len(prefix), err, err)
+		}
+	}
 }
 
 func TestFrameSizes(t *testing.T) {

@@ -631,6 +631,15 @@ func terminalReadFrameError(err error) bool {
 	return err != nil
 }
 
+// A StreamError from the underlying reader belongs to another connection.
+// Only locally parsed StreamErrors allow the frame read loop to continue.
+func frameReadError(err error) error {
+	if _, ok := err.(StreamError); ok {
+		return fmt.Errorf("%w", err)
+	}
+	return err
+}
+
 // ReadFrameHeader reads the header of the next frame.
 // It reads the 9-byte fixed frame header, and does not read any portion of the
 // frame payload. The caller is responsible for consuming the payload, either
@@ -645,7 +654,7 @@ func (fr *Framer) ReadFrameHeader() (FrameHeader, error) {
 	fr.errDetail = nil
 	fh, err := readFrameHeader(fr.headerBuf[:], fr.r)
 	if err != nil {
-		return fh, err
+		return fh, frameReadError(err)
 	}
 	if fh.Length > fr.maxReadSize {
 		if fh == invalidHTTP1LookingFrameHeader() {
@@ -670,7 +679,7 @@ func (fr *Framer) ReadFrameForHeader(fh FrameHeader) (Frame, error) {
 		if fh == invalidHTTP1LookingFrameHeader() {
 			return nil, fmt.Errorf("http2: failed reading the frame payload: %w, note that the frame header looked like an HTTP/1.1 header", err)
 		}
-		return nil, err
+		return nil, frameReadError(err)
 	}
 	f, err := typeFrameParser(fh.Type)(fr.frameCache, fh, fr.countError, payload)
 	if err != nil {

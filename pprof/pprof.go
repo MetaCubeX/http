@@ -78,7 +78,6 @@ import (
 	"github.com/google/pprof/profile"
 	"github.com/metacubex/http"
 	"html"
-	"internal/godebug"
 	"io"
 	"log"
 	"net/url"
@@ -93,10 +92,7 @@ import (
 )
 
 func init() {
-	prefix := ""
-	if godebug.New("httpmuxgo121").Value() != "1" {
-		prefix = "GET "
-	}
+	prefix := "GET "
 	http.HandleFunc(prefix+"/debug/pprof/", Index)
 	http.HandleFunc(prefix+"/debug/pprof/cmdline", Cmdline)
 	http.HandleFunc(prefix+"/debug/pprof/profile", Profile)

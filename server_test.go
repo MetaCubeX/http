@@ -217,38 +217,26 @@ func TestEscapedPathsAndPatterns(t *testing.T) {
 		},
 	}
 
-	run := func(t *testing.T, test121 bool) {
-		defer func(u bool) { use121 = u }(use121)
-		use121 = test121
+	mux := NewServeMux()
+	for _, m := range matches {
+		mux.HandleFunc(m.pattern, func(w ResponseWriter, r *Request) {})
+	}
 
-		mux := NewServeMux()
-		for _, m := range matches {
-			mux.HandleFunc(m.pattern, func(w ResponseWriter, r *Request) {})
-		}
-
-		for _, m := range matches {
-			paths := m.paths
-			if use121 {
-				paths = m.paths121
+	for _, m := range matches {
+		for _, p := range m.paths {
+			u, err := url.ParseRequestURI(p)
+			if err != nil {
+				t.Fatal(err)
 			}
-			for _, p := range paths {
-				u, err := url.ParseRequestURI(p)
-				if err != nil {
-					t.Fatal(err)
-				}
-				req := &Request{
-					URL: u,
-				}
-				_, gotPattern := mux.Handler(req)
-				if g, w := gotPattern, m.pattern; g != w {
-					t.Errorf("%s: pattern: got %q, want %q", p, g, w)
-				}
+			req := &Request{
+				URL: u,
+			}
+			_, gotPattern := mux.Handler(req)
+			if g, w := gotPattern, m.pattern; g != w {
+				t.Errorf("%s: pattern: got %q, want %q", p, g, w)
 			}
 		}
 	}
-
-	t.Run("latest", func(t *testing.T) { run(t, false) })
-	t.Run("1.21", func(t *testing.T) { run(t, true) })
 }
 
 func TestCleanPath(t *testing.T) {

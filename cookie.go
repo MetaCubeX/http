@@ -93,7 +93,7 @@ func ParseCookie(line string) ([]*Cookie, error) {
 		return nil, errBlankCookie
 	}
 	cookies := make([]*Cookie, 0, nparts)
-	for s := range strings.SplitSeq(line, ";") {
+	for _, s := range strings.Split(line, ";") {
 		s = textproto.TrimString(s)
 		name, value, found := strings.Cut(s, "=")
 		if !found {

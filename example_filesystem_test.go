@@ -21,7 +21,7 @@ func containsDotFile(name string) bool {
 	if name == "." {
 		return false // allow the root directory, ".".
 	}
-	for part := range strings.SplitSeq(name, "/") {
+	for _, part := range strings.Split(name, "/") {
 		if strings.HasPrefix(part, ".") {
 			return true
 		}

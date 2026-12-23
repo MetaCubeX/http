@@ -5963,7 +5963,7 @@ func bubbleNetHTTPGoroutines(t *testing.T) int {
 	}
 	bubble := ", synctest bubble " + strings.TrimSuffix(id, "]:") + "]:"
 	n := 0
-	for g := range strings.SplitSeq(string(buf), "\n\n") {
+	for _, g := range strings.Split(string(buf), "\n\n") {
 		header, _, _ := strings.Cut(g, "\n")
 		if !strings.HasSuffix(header, bubble) {
 			continue

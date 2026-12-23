@@ -9,8 +9,8 @@ package httptrace
 import (
 	"context"
 	"crypto/tls"
-	"internal/nettrace"
 	"net"
+	stdtrace "net/http/httptrace"
 	"net/textproto"
 	"time"
 )
@@ -34,35 +34,23 @@ func WithClientTrace(ctx context.Context, trace *ClientTrace) context.Context {
 	if trace == nil {
 		panic("nil trace")
 	}
+	// Let the standard library register DNS and dial callbacks with package net.
 	old := ContextClientTrace(ctx)
-	trace.compose(old)
-
-	ctx = context.WithValue(ctx, clientEventContextKey{}, trace)
 	if trace.hasNetHooks() {
-		nt := &nettrace.Trace{
+		nt := &stdtrace.ClientTrace{
 			ConnectStart: trace.ConnectStart,
 			ConnectDone:  trace.ConnectDone,
 		}
-		if trace.DNSStart != nil {
-			nt.DNSStart = func(name string) {
-				trace.DNSStart(DNSStartInfo{Host: name})
-			}
+		if f := trace.DNSStart; f != nil {
+			nt.DNSStart = func(info stdtrace.DNSStartInfo) { f(DNSStartInfo(info)) }
 		}
-		if trace.DNSDone != nil {
-			nt.DNSDone = func(netIPs []any, coalesced bool, err error) {
-				addrs := make([]net.IPAddr, len(netIPs))
-				for i, ip := range netIPs {
-					addrs[i] = ip.(net.IPAddr)
-				}
-				trace.DNSDone(DNSDoneInfo{
-					Addrs:     addrs,
-					Coalesced: coalesced,
-					Err:       err,
-				})
-			}
+		if f := trace.DNSDone; f != nil {
+			nt.DNSDone = func(info stdtrace.DNSDoneInfo) { f(DNSDoneInfo(info)) }
 		}
-		ctx = context.WithValue(ctx, nettrace.TraceKey{}, nt)
+		ctx = stdtrace.WithClientTrace(ctx, nt)
 	}
+	trace.compose(old)
+	ctx = context.WithValue(ctx, clientEventContextKey{}, trace)
 	return ctx
 }
 

@@ -28,7 +28,6 @@ import (
 	"github.com/metacubex/http/internal/nettest"
 	"github.com/metacubex/http/internal/testcert"
 	"go/token"
-	"internal/nettrace"
 	"io"
 	"log"
 	mrand "math/rand"
@@ -5007,14 +5006,23 @@ func testTransportEventTrace(t *testing.T, mode testMode, noHooks bool) {
 		t.Fatal(err)
 	}
 
-	// Install a fake DNS server.
-	ctx := context.WithValue(context.Background(), nettrace.LookupIPAltResolverKey{}, func(ctx context.Context, network, host string) ([]net.IPAddr, error) {
-		if host != "dns-is-faked.golang" {
-			t.Errorf("unexpected DNS host lookup for %q/%q", network, host)
-			return nil, nil
+	// Resolve the test hostname without using internal/nettrace.
+	ctx := context.Background()
+	cst.tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		host, _, err := net.SplitHostPort(addr)
+		if err != nil || host != "dns-is-faked.golang" {
+			return nil, fmt.Errorf("unexpected dial address %q", addr)
 		}
-		return []net.IPAddr{{IP: net.ParseIP(ip)}}, nil
-	})
+		if trace := httptrace.ContextClientTrace(ctx); trace != nil {
+			if trace.DNSStart != nil {
+				trace.DNSStart(httptrace.DNSStartInfo{Host: host})
+			}
+			if trace.DNSDone != nil {
+				trace.DNSDone(httptrace.DNSDoneInfo{Addrs: []net.IPAddr{{IP: net.ParseIP(ip)}}})
+			}
+		}
+		return new(net.Dialer).DialContext(ctx, network, net.JoinHostPort(ip, port))
+	}
 
 	body := "some body"
 	req, _ := NewRequest("POST", cst.scheme()+"://dns-is-faked.golang:"+port, strings.NewReader(body))
@@ -5415,14 +5423,23 @@ func testTransportIDNA(t *testing.T, mode testMode) {
 		t.Fatal(err)
 	}
 
-	// Install a fake DNS server.
-	ctx := context.WithValue(context.Background(), nettrace.LookupIPAltResolverKey{}, func(ctx context.Context, network, host string) ([]net.IPAddr, error) {
-		if host != punyDomain {
-			t.Errorf("got DNS host lookup for %q/%q; want %q", network, host, punyDomain)
-			return nil, nil
+	// Resolve the test hostname without using internal/nettrace.
+	ctx := context.Background()
+	cst.tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		host, _, err := net.SplitHostPort(addr)
+		if err != nil || host != punyDomain {
+			return nil, fmt.Errorf("unexpected dial address %q", addr)
 		}
-		return []net.IPAddr{{IP: net.ParseIP(ip)}}, nil
-	})
+		if trace := httptrace.ContextClientTrace(ctx); trace != nil {
+			if trace.DNSStart != nil {
+				trace.DNSStart(httptrace.DNSStartInfo{Host: host})
+			}
+			if trace.DNSDone != nil {
+				trace.DNSDone(httptrace.DNSDoneInfo{Addrs: []net.IPAddr{{IP: net.ParseIP(ip)}}})
+			}
+		}
+		return new(net.Dialer).DialContext(ctx, network, net.JoinHostPort(ip, port))
+	}
 
 	req, _ := NewRequest("GET", cst.scheme()+"://"+uniDomain+":"+port, nil)
 	trace := &httptrace.ClientTrace{

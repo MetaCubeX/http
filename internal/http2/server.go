@@ -233,9 +233,11 @@ func (s *Server) ServeConn(c net.Conn, opts *ServeConnOpts) {
 
 type contextKey string
 
+func newContextKey(k contextKey) *contextKey { return &k }
+
 var (
-	NewConnContextKey         = new("NewConnContextKey")
-	ConnectionStateContextKey = new("ConnectionStateContextKey")
+	NewConnContextKey         = newContextKey("NewConnContextKey")
+	ConnectionStateContextKey = newContextKey("ConnectionStateContextKey")
 )
 
 func (s *Server) serveConn(c net.Conn, opts *ServeConnOpts, newf func(*serverConn)) {

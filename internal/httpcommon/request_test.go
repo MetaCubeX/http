@@ -5,7 +5,6 @@
 package httpcommon
 
 import (
-	"cmp"
 	"context"
 	"golang.org/x/exp/slices"
 	"net/url"
@@ -502,10 +501,10 @@ func TestEncodeHeaders(t *testing.T) {
 				t.Errorf("HasTrailers = %v, want %v", got.HasTrailers, test.want.HasTrailers)
 			}
 			cmpHeader := func(a, b header) int {
-				return cmp.Or(
-					cmp.Compare(a.name, b.name),
-					cmp.Compare(a.value, b.value),
-				)
+				if a.name != b.name {
+					return strings.Compare(a.name, b.name)
+				}
+				return strings.Compare(a.value, b.value)
 			}
 			slices.SortFunc(gotHeaders, cmpHeader)
 			slices.SortFunc(test.wantHeaders, cmpHeader)

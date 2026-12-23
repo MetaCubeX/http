@@ -9,7 +9,6 @@ package http
 import (
 	"bufio"
 	"bytes"
-	"cmp"
 	"context"
 	"crypto/tls"
 	"encoding/base64"
@@ -1515,7 +1514,9 @@ func (r *Request) ParseQueryWithLimits(limits url.QueryLimits) error {
 	}
 	if r.server != nil {
 		s := r.server.queryLimits()
-		limits.MaxValueCount = cmp.Or(limits.MaxValueCount, s.MaxValueCount)
+		if limits.MaxValueCount == 0 {
+			limits.MaxValueCount = s.MaxValueCount
+		}
 	}
 	rawQuery := ""
 	if r.URL != nil {
@@ -1565,8 +1566,12 @@ func (r *Request) ParsePostFormWithLimits(limits PostFormLimits) error {
 	}
 	if r.server != nil {
 		s := r.server.postFormLimits()
-		limits.MaxMemory = cmp.Or(limits.MaxMemory, s.MaxMemory)
-		limits.MaxValueCount = cmp.Or(limits.MaxValueCount, s.MaxValueCount)
+		if limits.MaxMemory == 0 {
+			limits.MaxMemory = s.MaxMemory
+		}
+		if limits.MaxValueCount == 0 {
+			limits.MaxValueCount = s.MaxValueCount
+		}
 	}
 	err := func() error {
 		if r.Body == nil {
@@ -1645,11 +1650,21 @@ func (r *Request) ParseMultipartFormWithLimits(limits multipart.FormLimits) erro
 	}
 	if r.server != nil {
 		s := r.server.multipartFormLimits()
-		limits.MaxMemory = cmp.Or(limits.MaxMemory, s.MaxMemory)
-		limits.MaxFileMemory = cmp.Or(limits.MaxFileMemory, s.MaxFileMemory)
-		limits.MaxFileDisk = cmp.Or(limits.MaxFileDisk, s.MaxFileDisk)
-		limits.MaxPartCount = cmp.Or(limits.MaxPartCount, s.MaxPartCount)
-		limits.MaxHeaderValueCount = cmp.Or(limits.MaxHeaderValueCount, s.MaxHeaderValueCount)
+		if limits.MaxMemory == 0 {
+			limits.MaxMemory = s.MaxMemory
+		}
+		if limits.MaxFileMemory == 0 {
+			limits.MaxFileMemory = s.MaxFileMemory
+		}
+		if limits.MaxFileDisk == 0 {
+			limits.MaxFileDisk = s.MaxFileDisk
+		}
+		if limits.MaxPartCount == 0 {
+			limits.MaxPartCount = s.MaxPartCount
+		}
+		if limits.MaxHeaderValueCount == 0 {
+			limits.MaxHeaderValueCount = s.MaxHeaderValueCount
+		}
 	}
 
 	mr, err := r.multipartReader(false)

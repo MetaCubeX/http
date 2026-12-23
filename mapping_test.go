@@ -5,7 +5,6 @@
 package http
 
 import (
-	"cmp"
 	"fmt"
 	"golang.org/x/exp/slices"
 	"strconv"
@@ -56,7 +55,7 @@ func TestMappingEachPair(t *testing.T) {
 		return true
 	})
 	slices.SortFunc(got, func(e1, e2 entry[int, string]) int {
-		return cmp.Compare(e1.key, e2.key)
+		return e1.key - e2.key
 	})
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)

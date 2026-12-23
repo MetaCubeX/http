@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
+	filepathlite "github.com/metacubex/http/internal/filepath"
 	"github.com/metacubex/http/internal/godebug"
 	"io"
 	"io/fs"
@@ -79,7 +80,7 @@ func (d Dir) Open(name string) (File, error) {
 	if path == "" {
 		path = "."
 	}
-	path, err := filepath.Localize(path)
+	path, err := filepathlite.Localize(path)
 	if err != nil {
 		return nil, errInvalidUnsafePath
 	}

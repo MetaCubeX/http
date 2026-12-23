@@ -14,7 +14,6 @@ import (
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
-	"github.com/metacubex/http/internal/godebug"
 	"github.com/metacubex/http/internal/mediatype"
 	"golang.org/x/exp/maps"
 	"io"
@@ -980,23 +979,18 @@ func (c switchProtocolCopier) copyToBackend(errc chan<- error) {
 	errc <- errCopyDone
 }
 
-var urlmaxqueryparams = godebug.New("urlmaxqueryparams")
-
-// Keep this in sync with net/url.
-const defaultMaxParams = 10000
-
 func cleanQueryParams(s string, limits http.QueryLimits) string {
 	reencode := func(s string, limits http.QueryLimits) string {
 		v, _ := internal.ParseQueryWithLimits(s, limits)
 		return v.Encode()
 	}
 	if limits.MaxValueCount == 0 {
-		if urlmaxqueryparams.Value() != "" {
+		if internal.URLMaxQueryParams.Value() != "" {
 			// Always reencode when a non-default urlmaxqueryparams is set
 			// and we're using the default limit.
 			return reencode(s, limits)
 		}
-		limits.MaxValueCount = defaultMaxParams
+		limits.MaxValueCount = internal.DefaultMaxQueryParams
 	}
 	if numParams := strings.Count(s, "&") + 1; numParams > limits.MaxValueCount {
 		// Too many query parameters.

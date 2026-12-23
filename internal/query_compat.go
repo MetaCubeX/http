@@ -12,8 +12,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/metacubex/http/internal/godebug"
 )
 
 type QueryLimits struct {
@@ -31,20 +29,15 @@ func ParseQueryWithLimits(query string, limits QueryLimits) (url.Values, error) 
 	return m, err
 }
 
-var urlmaxqueryparams = godebug.New("urlmaxqueryparams")
-
-// Keep this in sync with net/http/httputil.
-const defaultMaxParams = 10000
-
 func urlParamsWithinMax(params, maxValueCount int) bool {
 	if maxValueCount != 0 {
 		return params <= maxValueCount
 	}
-	withinDefaultMax := params <= defaultMaxParams
-	if urlmaxqueryparams.Value() == "" {
+	withinDefaultMax := params <= DefaultMaxQueryParams
+	if URLMaxQueryParams.Value() == "" {
 		return withinDefaultMax
 	}
-	customMax, err := strconv.Atoi(urlmaxqueryparams.Value())
+	customMax, err := strconv.Atoi(URLMaxQueryParams.Value())
 	if err != nil {
 		return withinDefaultMax
 	}

@@ -655,7 +655,7 @@ func (t *Transport) poolGetConn(ctx context.Context, cm connectMethod, connClose
 
 	// If the request context is already canceled, don't go looking for a conn.
 	if err := ctx.Err(); err != nil {
-		return nil, {}, getConnCancelCause(ctx)
+		return nil, httptrace.GotConnInfo{}, getConnCancelCause(ctx)
 	}
 
 	// An exclusive request needs a conn not shared with any other requests.
@@ -712,7 +712,7 @@ func (t *Transport) poolGetConn(ctx context.Context, cm connectMethod, connClose
 			waiter.pconn.cc.Release()
 			t.poolConnStateHook(waiter.pconn) // not called by Release
 		}
-		return nil, {}, getConnCancelCause(ctx)
+		return nil, httptrace.GotConnInfo{}, getConnCancelCause(ctx)
 	}
 }
 
@@ -727,7 +727,7 @@ func (t *Transport) poolTryGetForEntryLocked(ent *poolEntry, exclusive bool) (*p
 		oldTime = time.Now().Add(-timeout)
 	}
 	if ent.altConn != nil {
-		return ent.altConn, {} // altConn will call GotConnInfo itself
+		return ent.altConn, httptrace.GotConnInfo{} // altConn will call GotConnInfo itself
 	}
 	for it := ent.availableConns.backward(); it.next != nil; {
 		pconn := it.take()
@@ -771,7 +771,7 @@ func (t *Transport) poolTryGetForEntryLocked(ent *poolEntry, exclusive bool) (*p
 		}
 		return pconn, info
 	}
-	return nil, {}
+	return nil, httptrace.GotConnInfo{}
 }
 
 // poolDialForEntry dials a new connection.

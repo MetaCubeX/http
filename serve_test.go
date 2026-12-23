@@ -8635,8 +8635,8 @@ func TestServerRequestQueryLimits(t *testing.T) {
 		wantMultipart *multipartForm
 	}{{
 		name: "query at server limit",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "GET",
 		query:  "a=1&b=2",
@@ -8644,11 +8644,11 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParseQuery()
 		},
 		wantErr:   false,
-		wantQuery: {"a": {"1"}, "b": {"2"}},
+		wantQuery: url.Values{"a": {"1"}, "b": {"2"}},
 	}, {
 		name: "query over server limit",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "GET",
 		query:  "a=1&b=2&c=3",
@@ -8656,46 +8656,46 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParseQuery()
 		},
 		wantErr:   true,
-		wantQuery: {},
+		wantQuery: url.Values{},
 	}, {
 		name: "query override server limit and allow",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "GET",
 		query:  "a=1&b=2&c=3",
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParseQueryWithLimits({MaxValueCount: 3})
+			return req.ParseQueryWithLimits(QueryLimits{MaxValueCount: 3})
 		},
 		wantErr:   false,
-		wantQuery: {"a": {"1"}, "b": {"2"}, "c": {"3"}},
+		wantQuery: url.Values{"a": {"1"}, "b": {"2"}, "c": {"3"}},
 	}, {
 		name: "query override server limit and deny",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "GET",
 		query:  "a=1&b=2",
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParseQueryWithLimits({MaxValueCount: 1})
+			return req.ParseQueryWithLimits(QueryLimits{MaxValueCount: 1})
 		},
 		wantErr:   true,
-		wantQuery: {},
+		wantQuery: url.Values{},
 	}, {
 		name: "post at server limit",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2",
 		parse: func(t *testing.T, req *Request) error {
 			return req.ParsePostForm()
 		},
-		wantPostForm: {"a": {"1"}, "b": {"2"}},
+		wantPostForm: url.Values{"a": {"1"}, "b": {"2"}},
 	}, {
 		name: "post over server limit",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2&c=3",
@@ -8703,60 +8703,60 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParsePostForm()
 		},
 		wantErr:      true,
-		wantPostForm: {},
+		wantPostForm: url.Values{},
 	}, {
 		name: "post override server limit and allow",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2&c=3",
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParsePostFormWithLimits({MaxValueCount: 3})
+			return req.ParsePostFormWithLimits(PostFormLimits{MaxValueCount: 3})
 		},
-		wantPostForm: {"a": {"1"}, "b": {"2"}, "c": {"3"}},
+		wantPostForm: url.Values{"a": {"1"}, "b": {"2"}, "c": {"3"}},
 	}, {
 		name: "post override server limit and deny",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2",
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParsePostFormWithLimits({MaxValueCount: 1})
+			return req.ParsePostFormWithLimits(PostFormLimits{MaxValueCount: 1})
 		},
 		wantErr:      true,
-		wantPostForm: {},
+		wantPostForm: url.Values{},
 	}, {
 		name: "multipart at server limit",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2"},
 			},
 		},
 		parse: func(t *testing.T, req *Request) error {
 			return req.ParseMultipartForm(32 << 20)
 		},
-		wantQuery:    {},
-		wantForm:     {"a": {"1", "2"}},
-		wantPostForm: {"a": {"1", "2"}},
-		wantMultipart: {
-			value: {
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{"a": {"1", "2"}},
+		wantPostForm: url.Values{"a": {"1", "2"}},
+		wantMultipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2"},
 			},
 		},
 	}, {
 		name: "multipart over server limit",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2", "3"},
 			},
 		},
@@ -8764,53 +8764,53 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParseMultipartForm(32 << 20)
 		},
 		wantErr:      true,
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "multipart override server limit and allow",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2", "3"},
 			},
 		},
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParseMultipartFormWithLimits({MaxPartCount: 3})
+			return req.ParseMultipartFormWithLimits(MultipartFormLimits{MaxPartCount: 3})
 		},
-		wantQuery:    {},
-		wantForm:     {"a": {"1", "2", "3"}},
-		wantPostForm: {"a": {"1", "2", "3"}},
-		wantMultipart: {
-			value: {
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{"a": {"1", "2", "3"}},
+		wantPostForm: url.Values{"a": {"1", "2", "3"}},
+		wantMultipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2", "3"},
 			},
 		},
 	}, {
 		name: "multipart override server limit and deny",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2"},
 			},
 		},
 		parse: func(t *testing.T, req *Request) error {
-			return req.ParseMultipartFormWithLimits({MaxPartCount: 1})
+			return req.ParseMultipartFormWithLimits(MultipartFormLimits{MaxPartCount: 1})
 		},
 		wantErr:      true,
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "ParseForm applies query limit",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		query:  "a=1&b=2&c=3",
@@ -8818,13 +8818,13 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParseForm()
 		},
 		wantErr:      true,
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "ParseForm applies post form limit",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2&c=3",
@@ -8832,17 +8832,17 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return req.ParseForm()
 		},
 		wantErr:      true,
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "FormFile applies multipart limit",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2", "3"},
 			},
 		},
@@ -8854,13 +8854,13 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			return err
 		},
 		wantErr:      true,
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "FormValue applies query limit",
-		server: {
-			QueryLimits: {MaxValueCount: 2},
+		server: &Server{
+			QueryLimits: QueryLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		query:  "a=1&b=2&c=3",
@@ -8868,13 +8868,13 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_ = req.FormValue("a")
 			return nil
 		},
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "FormValue applies post form limit",
-		server: {
-			PostFormLimits: {MaxValueCount: 2},
+		server: &Server{
+			PostFormLimits: PostFormLimits{MaxValueCount: 2},
 		},
 		method: "POST",
 		post:   "a=1&b=2&c=3",
@@ -8882,17 +8882,17 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_ = req.FormValue("a")
 			return nil
 		},
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "FormValue applies multipart form limit",
-		server: {
-			MultipartFormLimits: {MaxPartCount: 2},
+		server: &Server{
+			MultipartFormLimits: MultipartFormLimits{MaxPartCount: 2},
 		},
 		method: "POST",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"a": {"1", "2", "3"},
 			},
 		},
@@ -8900,18 +8900,18 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_ = req.FormValue("a")
 			return nil
 		},
-		wantQuery:    {},
-		wantForm:     {},
-		wantPostForm: {},
+		wantQuery:    url.Values{},
+		wantForm:     url.Values{},
+		wantPostForm: url.Values{},
 	}, {
 		name: "DisableImplicitMultipartForm with FormValue",
-		server: {
+		server: &Server{
 			DisableImplicitMultipartForm: true,
 		},
 		method: "POST",
 		query:  "q=1",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"m": {"1"},
 			},
 		},
@@ -8919,18 +8919,18 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_ = req.FormValue("a")
 			return nil
 		},
-		wantQuery:    {"q": {"1"}},
-		wantForm:     {"q": {"1"}},
-		wantPostForm: {},
+		wantQuery:    url.Values{"q": {"1"}},
+		wantForm:     url.Values{"q": {"1"}},
+		wantPostForm: url.Values{},
 	}, {
 		name: "DisableImplicitMultipartForm with PostFormValue",
-		server: {
+		server: &Server{
 			DisableImplicitMultipartForm: true,
 		},
 		method: "POST",
 		query:  "q=1",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"m": {"1"},
 			},
 		},
@@ -8938,18 +8938,18 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_ = req.PostFormValue("a")
 			return nil
 		},
-		wantQuery:    {"q": {"1"}},
-		wantForm:     {"q": {"1"}},
-		wantPostForm: {},
+		wantQuery:    url.Values{"q": {"1"}},
+		wantForm:     url.Values{"q": {"1"}},
+		wantPostForm: url.Values{},
 	}, {
 		name: "DisableImplicitMultipartForm with FormFile",
-		server: {
+		server: &Server{
 			DisableImplicitMultipartForm: true,
 		},
 		method: "POST",
 		query:  "q=1",
-		multipart: {
-			value: {
+		multipart: &multipartForm{
+			value: map[string][]string{
 				"m": {"1"},
 			},
 		},
@@ -8957,11 +8957,11 @@ func TestServerRequestQueryLimits(t *testing.T) {
 			_, _, _ = req.FormFile("a")
 			return nil
 		},
-		wantQuery:    {"q": {"1"}},
-		wantForm:     {"q": {"1"}, "m": {"1"}},
-		wantPostForm: {"m": {"1"}},
-		wantMultipart: {
-			value: {
+		wantQuery:    url.Values{"q": {"1"}},
+		wantForm:     url.Values{"q": {"1"}, "m": {"1"}},
+		wantPostForm: url.Values{"m": {"1"}},
+		wantMultipart: &multipartForm{
+			value: map[string][]string{
 				"m": {"1"},
 			},
 		},

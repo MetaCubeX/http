@@ -63,7 +63,7 @@ func (s *Server) setHTTP2Config(conf http2ExternalServerConfig) {
 	}
 	s.h2Config = conf
 	s.h2Config.ServeConnFunc(func(ctx context.Context, nc net.Conn, h Handler, sawClientPreface bool, upgradeReq *Request, settings []byte) {
-		s.serveHTTP2Conn(ctx, {
+		s.serveHTTP2Conn(ctx, serveHTTP2ConnOpts{
 			conn:                  nc,
 			handler:               h,
 			disableOptionsHandler: true, // historical behavior

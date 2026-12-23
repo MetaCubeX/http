@@ -2420,7 +2420,7 @@ func (c *conn) serveHTTP2(ctx context.Context, sawClientPreface bool) {
 		c.bufr = nil
 	}
 
-	c.server.serveHTTP2Conn(ctx, {
+	c.server.serveHTTP2Conn(ctx, serveHTTP2ConnOpts{
 		conn:             c.rwc,
 		handler:          c.server.Handler,
 		sawClientPreface: sawClientPreface,

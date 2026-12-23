@@ -1419,7 +1419,7 @@ func parsePostForm(r *Request, limits PostFormLimits) (vs url.Values, err error)
 		return nil, errors.New("http: post form parsing disabled by PostFormLimits")
 	}
 	if r.Body == nil || r.Body == NoBody {
-		return {}, nil
+		return url.Values{}, nil
 	}
 	maxMemory := limits.MaxMemory
 	if maxMemory == 0 {
@@ -1551,7 +1551,7 @@ func (r *Request) QueryValue(key string) string {
 // For server requests, the [Server.PostFormLimits] field can override this limit.
 // [Request.ParsePostFormWithLimits] may be used to specify explicit limits.
 func (r *Request) ParsePostForm() error {
-	return r.ParsePostFormWithLimits({})
+	return r.ParsePostFormWithLimits(PostFormLimits{})
 }
 
 // ParsePostFormWithLimits is like [Request.ParsePostForm],
@@ -1593,7 +1593,7 @@ func (r *Request) ParsePostFormWithLimits(limits PostFormLimits) error {
 		return err
 	}()
 	if err != nil {
-		r.PostForm = {}
+		r.PostForm = url.Values{}
 	}
 	return err
 }

@@ -1046,7 +1046,7 @@ func testTransport101SwitchingProtocols(t *testing.T) {
 	tc := newTestClientConn(t)
 	tc.greet()
 
-	ctx := httptrace.WithClientTrace(synctest.Context(t), {
+	ctx := httptrace.WithClientTrace(synctest.Context(t), &httptrace.ClientTrace{
 		Got1xxResponse: func(code int, header textproto.MIMEHeader) error {
 			t.Errorf("Got1xxResponse called with code %v", code)
 			return nil
@@ -1836,7 +1836,7 @@ func testTransportSettingsFlowControlUpdateWithinLimit(t *testing.T) {
 
 	body.writeBytes(1)
 	body.closeWithError(io.EOF)
-	tc.wantData({
+	tc.wantData(wantData{
 		streamID:  1,
 		endStream: true,
 		size:      1,
@@ -2077,42 +2077,42 @@ func TestTransportResponseContentLength(t *testing.T) {
 	}{
 		{
 			name:     "single value",
-			clValues: {"3"},
+			clValues: []string{"3"},
 			wantLen:  3,
 		},
 		{
 			name:     "identical duplicate values",
-			clValues: {"3", "3", "3"},
+			clValues: []string{"3", "3", "3"},
 			wantLen:  3,
 		},
 		{
 			name:     "different duplicate values",
-			clValues: {"3", "1", "3"},
+			clValues: []string{"3", "1", "3"},
 			wantLen:  -1,
 		},
 		{
 			name:     "extraneous whitespace",
-			clValues: {" 3"},
+			clValues: []string{" 3"},
 			wantLen:  -1,
 		},
 		{
 			name:     "identical duplicate values with extraneous whitespace",
-			clValues: {"3", "3", " 3"},
+			clValues: []string{"3", "3", " 3"},
 			wantLen:  -1,
 		},
 		{
 			name:     "plus sign",
-			clValues: {"+3"},
+			clValues: []string{"+3"},
 			wantLen:  -1,
 		},
 		{
 			name:     "non-numeric",
-			clValues: {"abc"},
+			clValues: []string{"abc"},
 			wantLen:  -1,
 		},
 		{
 			name:     "empty value",
-			clValues: {""},
+			clValues: []string{""},
 			wantLen:  -1,
 		},
 		{
@@ -2173,28 +2173,28 @@ func TestTransportResponseConnHeaders(t *testing.T) {
 	}{
 		{
 			name:       "unaffected header",
-			fields:     {"content-type", "text/plain"},
-			wantHeader: {"Content-Type": {"text/plain"}},
+			fields:     []string{"content-type", "text/plain"},
+			wantHeader: http.Header{"Content-Type": {"text/plain"}},
 		},
 		{
 			name:   "transfer-encoding",
-			fields: {"transfer-encoding", "chunked"},
+			fields: []string{"transfer-encoding", "chunked"},
 		},
 		{
 			name:   "transfer-encoding alongside content-length",
-			fields: {"content-length", "-1", "transfer-encoding", "chunked"},
+			fields: []string{"content-length", "-1", "transfer-encoding", "chunked"},
 		},
 		{
 			name:   "connection and keep-alive",
-			fields: {"connection", "keep-alive", "keep-alive", "timeout=5"},
+			fields: []string{"connection", "keep-alive", "keep-alive", "timeout=5"},
 		},
 		{
 			name:   "proxy-connection",
-			fields: {"proxy-connection", "keep-alive"},
+			fields: []string{"proxy-connection", "keep-alive"},
 		},
 		{
 			name:   "upgrade",
-			fields: {"upgrade", "websocket"},
+			fields: []string{"upgrade", "websocket"},
 		},
 	}
 	for _, tt := range tests {

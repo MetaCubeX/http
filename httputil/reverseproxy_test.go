@@ -2381,7 +2381,7 @@ func TestReverseProxyURLSanitization(t *testing.T) {
 		wantHost string
 	}{{
 		name: "SetURL",
-		proxy: {
+		proxy: &ReverseProxy{
 			Rewrite: func(r *ProxyRequest) {
 				r.SetURL(backendURL)
 			},
@@ -2389,7 +2389,7 @@ func TestReverseProxyURLSanitization(t *testing.T) {
 		wantHost: backendHost,
 	}, {
 		name: "Rewrite",
-		proxy: {
+		proxy: &ReverseProxy{
 			Rewrite: func(r *ProxyRequest) {
 				r.Out.URL.Scheme = backendURL.Scheme
 				r.Out.URL.Host = backendURL.Host

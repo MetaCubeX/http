@@ -32,7 +32,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	_ "unsafe" // for linkname
 
 	"golang.org/x/net/http/httpguts"
 )
@@ -3616,19 +3615,6 @@ var stateName = map[ConnState]string{
 
 func (c ConnState) String() string {
 	return stateName[c]
-}
-
-// badServeHTTP should be an internal detail,
-// but widely used packages access it using linkname.
-// Notable members of the hall of shame include:
-//   - github.com/erda-project/erda-infra
-//
-// Do not remove or change the type signature.
-// See go.dev/issue/67401.
-//
-//go:linkname badServeHTTP net/http.serverHandler.ServeHTTP
-func badServeHTTP(srv *Server, rw ResponseWriter, req *Request) {
-	srv.serveHTTP(rw, req, false, srv.Handler)
 }
 
 // AllowQuerySemicolons returns a handler that serves requests by converting any

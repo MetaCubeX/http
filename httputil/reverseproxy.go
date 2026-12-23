@@ -607,7 +607,9 @@ func (p *ReverseProxy) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 
 			// Restore the original headers (which may include headers added
 			// by middleware that ran before us).
-			clear(h)
+			for k := range h {
+				delete(h, k)
+			}
 			maps.Copy(h, orig)
 
 			return nil

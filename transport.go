@@ -247,7 +247,7 @@ type Transport struct {
 	//
 	// Historically, TLSNextProto was used to disable HTTP/2 support.
 	// The Transport.Protocols field now provides a simpler way to do this.
-	TLSNextProto map[string]func(authority string, c *tls.Conn) RoundTripper
+	TLSNextProto map[string]func(authority string, c TLSConn) RoundTripper
 
 	// ProxyConnectHeader optionally specifies headers to send to
 	// proxies during CONNECT requests.
@@ -371,7 +371,7 @@ func (t *Transport) Clone() *Transport {
 	if !t.tlsNextProtoWasNil {
 		npm := maps.Clone(t.TLSNextProto)
 		if npm == nil {
-			npm = make(map[string]func(authority string, c *tls.Conn) RoundTripper)
+			npm = make(map[string]func(authority string, c TLSConn) RoundTripper)
 		}
 		t2.TLSNextProto = npm
 	}
@@ -1555,7 +1555,7 @@ func (t *Transport) dialConn(ctx context.Context, cm connectMethod, isClientConn
 
 		if s := pconn.tlsState; s != nil && s.NegotiatedProtocolIsMutual && s.NegotiatedProtocol != "" {
 			// Encrypted HTTP/2 using the legacy TLSNextProto.
-			tlsConn, tlsConnOK := pconn.conn.(*tls.Conn)
+			tlsConn, tlsConnOK := pconn.conn.(TLSConn)
 			if next, ok := t.TLSNextProto[s.NegotiatedProtocol]; tlsConnOK && ok {
 				alt := next(cm.targetAddr, tlsConn)
 				return wrapTLSNextProtoRoundTripper(alt)

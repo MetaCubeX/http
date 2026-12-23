@@ -46,11 +46,11 @@ func (s *Server) configureHTTP2() {
 	s.RegisterOnShutdown(h2srv.GracefulShutdown)
 
 	if s.TLSNextProto == nil {
-		s.TLSNextProto = make(map[string]func(*Server, *tls.Conn, Handler))
+		s.TLSNextProto = make(map[string]func(*Server, TLSConn, Handler))
 	}
 	// Historically, the presence of a TLSNextProto["h2"] key has been the signal to
 	// enable/disable HTTP/2 support. Set a value in the map, but we'll never use it.
-	s.TLSNextProto["h2"] = func(hs *Server, c *tls.Conn, h Handler) {
+	s.TLSNextProto["h2"] = func(hs *Server, c TLSConn, h Handler) {
 		c.Close()
 	}
 

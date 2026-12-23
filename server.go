@@ -2107,7 +2107,7 @@ func (c *conn) serve(ctx context.Context) {
 			c.serveHTTP2(ctx, sawClientPreface)
 			return
 		}
-		tlsConn, tlsConnOK := c.rwc.(*tls.Conn)
+		tlsConn, tlsConnOK := c.rwc.(TLSConn)
 		if validNextProto(proto) && tlsConnOK {
 			// Legacy TLSNextProto path.
 			if fn := c.server.TLSNextProto[proto]; fn != nil {
@@ -2122,7 +2122,7 @@ func (c *conn) serve(ctx context.Context) {
 
 	// HTTP/1.x or unencrypted HTTP/2.
 
-	// Set Request.TLS if the conn is not a *tls.Conn, but implements ConnectionState.
+	// Set Request.TLS if the conn is not a TLSConn, but implements ConnectionState.
 	if c.tlsState == nil {
 		if tc, ok := c.rwc.(connectionStater); ok {
 			c.tlsState = new(tls.ConnectionState)
@@ -2353,7 +2353,7 @@ func (h unencryptedHTTP2Request) ServeHTTP(rw ResponseWriter, req *Request) {
 }
 
 // unencryptedNetConnInTLSConn is used to pass an unencrypted net.Conn to
-// functions that only accept a *tls.Conn.
+// functions that only accept a TLSConn.
 type unencryptedNetConnInTLSConn struct {
 	net.Conn // panic on all net.Conn methods
 	conn     net.Conn
@@ -2372,7 +2372,7 @@ func unencryptedTLSConn(c net.Conn) *tls.Conn {
 const nextProtoUnencryptedHTTP2 = "unencrypted_http2"
 
 func (c *conn) maybeServeUnencryptedHTTP2(ctx context.Context) bool {
-	var nextFunc func(*Server, *tls.Conn, Handler)
+	var nextFunc func(*Server, TLSConn, Handler)
 	if c.server.h2 == nil {
 		var ok bool
 		nextFunc, ok = c.server.TLSNextProto[nextProtoUnencryptedHTTP2]
@@ -3170,7 +3170,7 @@ func (mux *ServeMux) registerErr(patstr string, handler Handler) error {
 //
 // HTTP/2 support is only enabled if the Listener returns [*tls.Conn]
 // connections or connections which implement the same ConnectionState
-// method as *tls.Conn, and the connection state indicates that the "h2"
+// method as TLSConn, and the connection state indicates that the "h2"
 // protocol was negotiated by ALPN.
 //
 // Serve always returns a non-nil error.
@@ -3312,7 +3312,7 @@ type Server struct {
 	//
 	// Historically, TLSNextProto was used to disable HTTP/2 support.
 	// The Server.Protocols field now provides a simpler way to do this.
-	TLSNextProto map[string]func(*Server, *tls.Conn, Handler)
+	TLSNextProto map[string]func(*Server, TLSConn, Handler)
 
 	// ConnState specifies an optional callback function that is
 	// called when a client connection changes state. See the
@@ -4422,7 +4422,7 @@ func (globalOptionsHandler) ServeHTTP(w ResponseWriter, r *Request) {
 // Requests come from ALPN protocol handlers.
 type initALPNRequest struct {
 	ctx context.Context
-	c   *tls.Conn
+	c   TLSConn
 	srv *Server
 }
 

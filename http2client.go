@@ -80,11 +80,11 @@ func (t *Transport) configureHTTP2(protocols Protocols) {
 	t.h2Transport = t2
 
 	if t.TLSNextProto == nil {
-		t.TLSNextProto = make(map[string]func(authority string, c *tls.Conn) RoundTripper)
+		t.TLSNextProto = make(map[string]func(authority string, c TLSConn) RoundTripper)
 	}
 	// Historically, the presence of a TLSNextProto["h2"] key has been the signal to
 	// enable/disable HTTP/2 support. Set a value in the map, but we'll never use it.
-	t.TLSNextProto["h2"] = func(authority string, c *tls.Conn) RoundTripper {
+	t.TLSNextProto["h2"] = func(authority string, c TLSConn) RoundTripper {
 		return http2ErringRoundTripper{
 			errors.New("unexpected use of stub RoundTripper"),
 		}

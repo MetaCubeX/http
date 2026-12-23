@@ -223,7 +223,7 @@ func (t *Transport) withPoolLock(f func()) {
 			t.pool.dirty.remove(ent)
 			t.poolReconcileEntryLocked(ent)
 		}
-		if t.MaxIdleConns == 0 || t.pool.lru.size <= max(t.MaxIdleConns, 0) {
+		if t.MaxIdleConns == 0 || t.pool.lru.size == 0 || t.pool.lru.size <= t.MaxIdleConns {
 			break
 		}
 		// Closing the oldest idle connection calls poolConnStateChangedLocked,

@@ -2541,10 +2541,8 @@ func (pc *persistConn) roundTrip(req *transportRequest) (resp *Response, err err
 					return nil, pc.mapRoundTripError(req, startBytesWritten, err)
 				}
 				writeErr = err
-				if timeout == 0 {
+				if timeout == 0 || timeout > postRequestWriteErrorWaitTime {
 					timeout = postRequestWriteErrorWaitTime
-				} else {
-					timeout = min(timeout, postRequestWriteErrorWaitTime)
 				}
 			}
 			if timeout > 0 {

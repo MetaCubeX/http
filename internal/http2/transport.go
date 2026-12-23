@@ -594,7 +594,10 @@ func (cc *ClientConn) availableLocked() int {
 	if !cc.canTakeNewRequestLocked() {
 		return 0
 	}
-	return max(0, int(cc.maxConcurrentStreams)-cc.currentRequestCountLocked())
+	if n := int(cc.maxConcurrentStreams) - cc.currentRequestCountLocked(); n > 0 {
+		return n
+	}
+	return 0
 }
 
 func (cc *ClientConn) closeConn() {
@@ -1420,7 +1423,10 @@ var (
 // Request.ContentLength+1, 512KB)).
 func (cs *clientStream) frameScratchBufferLen(maxFrameSize int) int {
 	const max = 512 << 10
-	n := min(int64(maxFrameSize), max)
+	n := int64(maxFrameSize)
+	if n > max {
+		n = max
+	}
 	if cl := cs.reqBodyContentLength; cl != -1 && cl+1 < n {
 		// Add an extra byte past the declared content-length to
 		// give the caller's Request.Body io.Reader a chance to

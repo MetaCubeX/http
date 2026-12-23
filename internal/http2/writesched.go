@@ -122,7 +122,10 @@ func (wr FrameWriteRequest) Consume(n int32) (FrameWriteRequest, FrameWriteReque
 	if !ok {
 		return empty, empty, 0
 	}
-	allowed := min(n, avail)
+	allowed := n
+	if allowed > avail {
+		allowed = avail
+	}
 	if wr.stream.sc.maxFrameSize < allowed {
 		allowed = wr.stream.sc.maxFrameSize
 	}

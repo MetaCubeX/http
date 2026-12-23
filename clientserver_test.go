@@ -20,12 +20,10 @@ import (
 	"github.com/metacubex/http/httputil"
 	"hash"
 	"internal/nettest"
-	internalsynctest "internal/synctest"
 	"io"
 	"log"
 	"maps"
 	"net"
-	"net/netip"
 	"net/textproto"
 	"net/url"
 	"os"
@@ -38,8 +36,6 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/metacubex/http/internal/http3"
 )
 
 type testMode string
@@ -99,7 +95,7 @@ func runSynctest(t *testing.T, f func(t *testing.T, mode testMode), opts ...any)
 
 func runNoSynctest[T TBRun[T]](t T, f func(t T, mode testMode), opts ...any) {
 	t.Helper()
-	modes := []testMode{http1Mode, http2Mode, http3Mode}
+	modes := []testMode{http1Mode, http2Mode}
 	parallel := true
 	for _, opt := range opts {
 		switch opt := opt.(type) {
@@ -125,6 +121,9 @@ func runNoSynctest[T TBRun[T]](t T, f func(t T, mode testMode), opts ...any) {
 		t.Parallel()
 	}
 	for _, mode := range modes {
+		if mode == http3Mode {
+			continue
+		}
 		t.Run(string(mode), func(t T) {
 			t.Helper()
 			if t, ok := any(t).(*testing.T); ok && parallel {
@@ -209,61 +208,10 @@ func newClientServerTest(t testing.TB, mode testMode, h Handler, opts ...any) *c
 
 	var transportFuncs []func(*Transport)
 
-	var http3TransportOpts http3.TransportOpts
-
-	fakeNet := true
-	if idx := slices.Index(opts, any(optRealNet)); idx >= 0 {
-		fakeNet = false
-
-		if internalsynctest.IsInBubble() {
-			t.Fatal("real net in bubble")
-		}
-	}
-	switch {
-	case fakeNet && mode != http3Mode:
+	fakeNet := !slices.Contains(opts, any(optRealNet))
+	if fakeNet {
 		cst.ts = httptest.NewTestServer(t, h)
-	case mode == http3Mode:
-		cst.ts = &httptest.Server{
-			Config: &Server{Handler: h},
-		}
-		if fakeNet {
-			pnet := nettest.NewPacketNet()
-			t.Cleanup(func() {
-				pnet.Close()
-			})
-			srvAddr := net.UDPAddrFromAddrPort(netip.MustParseAddrPort("192.0.2.1:1000"))
-			var cliPort atomic.Uint32
-			cliPort.Store(10000)
-			pconn, _ := pnet.NewConn(srvAddr)
-			cst.ts.Listener = http3ServeConn{conn: pconn}
-			http3TransportOpts.ListenPacket = func(network, addr string) (net.PacketConn, error) {
-				port := uint16(cliPort.Add(1))
-				cliAddr := net.UDPAddrFromAddrPort(netip.AddrPortFrom(netip.MustParseAddr("192.0.2.1"), port))
-				return pnet.NewConn(cliAddr)
-			}
-		} else {
-			pconn := newLocalPacketConn(t)
-			cst.ts.Listener = http3ServeConn{conn: pconn}
-			// Bind the client to the same address as the server, rather than
-			// letting it use the default of the ":0" wildcard address.
-			//
-			// On Darwin, a wildcard bind creates a dual-stack IPv6 socket, and
-			// closing a UDP socket does not immediately free its port. A client
-			// which is coincidentally assigned a port that is still in use on
-			// IPv4 but free on IPv6 still binds successfully, but silently
-			// cannot receive packets sent to its IPv4 address. Since the server
-			// here listens on a loopback address, that leaves the client unable
-			// to receive the server's handshake packets.
-			// See go.dev/issue/78737 and go.dev/issue/81162.
-			host, _, err := net.SplitHostPort(pconn.LocalAddr().String())
-			if err != nil {
-				t.Fatalf("parsing server address %v: %v", pconn.LocalAddr(), err)
-			}
-			http3TransportOpts.ListenPacket = func(network, addr string) (net.PacketConn, error) {
-				return net.ListenPacket(network, net.JoinHostPort(host, "0"))
-			}
-		}
-	default:
+	} else {
 		cst.ts = httptest.NewUnstartedServer(h)
 	}
 
@@ -300,30 +248,6 @@ func newClientServerTest(t testing.TB, mode testMode, h Handler, opts ...any) *c
 		p.SetHTTP2(true)
 		cst.ts.EnableHTTP2 = true
 		cst.ts.TLS = cst.ts.Config.TLSConfig
-	case http3Mode:
-		p.SetHTTP3(true)
-		cst.ts.TLS = cst.ts.Config.TLSConfig
-		if err := http3.RegisterServer(cst.ts.Config, http3.ServerOpts{}); err != nil {
-			t.Fatal(err)
-		}
-		cst.ts.StartTLS()
-
-		tr := cst.ts.Client().Transport.(*Transport)
-		if fakeNet {
-			tr.TLSClientConfig.InsecureSkipVerify = true
-		}
-		if err := http3.RegisterTransport(tr, http3TransportOpts); err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() {
-			tr.HTTP3Transport().Close()
-		})
-		tr.AddHTTP3TestDialHook(func(addr string) (string, error) {
-			if fakeNet || addr == "example.com:443" || strings.HasSuffix(addr, ".example.com:443") {
-				return cst.ts.Listener.Addr().String(), nil
-			}
-			return addr, nil
-		})
 	default:
 		t.Fatalf("unknown test mode %v", mode)
 	}
@@ -357,30 +281,6 @@ func newClientServerTest(t testing.TB, mode testMode, h Handler, opts ...any) *c
 		cst.close()
 	})
 	return cst
-}
-
-func newLocalPacketConn(t testing.TB) net.PacketConn {
-	t.Helper()
-	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
-	if err != nil {
-		if pc, err = net.ListenPacket("udp6", "[::1]:0"); err != nil {
-			t.Fatalf("failed to listen on a port: %v", err)
-		}
-	}
-	return pc
-}
-
-// http3ServeConn provides a HTTP/3 PacketConn to Server.ServeTLS.
-type http3ServeConn struct {
-	conn net.PacketConn
-}
-
-func (c http3ServeConn) Accept() (net.Conn, error) { return nil, net.ErrClosed }
-func (c http3ServeConn) Close() error              { return c.conn.Close() }
-func (c http3ServeConn) Addr() net.Addr            { return c.conn.LocalAddr() }
-
-func (c http3ServeConn) HTTP3PacketConn() net.PacketConn {
-	return c.conn
 }
 
 func (cst *clientServerTest) dialNettest() (net.Conn, *nettest.Conn) {
@@ -459,7 +359,7 @@ func (w testLogWriter) Write(b []byte) (int, error) {
 
 // Testing the newClientServerTest helper itself.
 func TestNewClientServerTest(t *testing.T) {
-	modes := []testMode{http1Mode, https1Mode, http2Mode, http3Mode}
+	modes := []testMode{http1Mode, https1Mode, http2Mode}
 	t.Run("realnet", func(t *testing.T) {
 		runNoSynctest(t, func(t *testing.T, mode testMode) {
 			testNewClientServerTest(t, mode, optRealNet)
@@ -1797,7 +1697,7 @@ func testWriteHeaderAfterWrite(t *testing.T, mode testMode, hijack bool) {
 }
 
 func TestBidiStreamReverseProxy(t *testing.T) {
-	runSynctest(t, testBidiStreamReverseProxy, []testMode{http2Mode, http3Mode})
+	runSynctest(t, testBidiStreamReverseProxy, []testMode{http2Mode})
 }
 func testBidiStreamReverseProxy(t *testing.T, mode testMode) {
 	backend := newClientServerTest(t, mode, HandlerFunc(func(w ResponseWriter, r *Request) {

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
 	"github.com/metacubex/http/internal/godebug"
 	"github.com/metacubex/http/internal/mediatype"
@@ -984,9 +985,9 @@ var urlmaxqueryparams = godebug.New("urlmaxqueryparams")
 // Keep this in sync with net/url.
 const defaultMaxParams = 10000
 
-func cleanQueryParams(s string, limits url.QueryLimits) string {
-	reencode := func(s string, limits url.QueryLimits) string {
-		v, _ := url.ParseQueryWithLimits(s, limits)
+func cleanQueryParams(s string, limits http.QueryLimits) string {
+	reencode := func(s string, limits http.QueryLimits) string {
+		v, _ := internal.ParseQueryWithLimits(s, limits)
 		return v.Encode()
 	}
 	if limits.MaxValueCount == 0 {
@@ -1030,4 +1031,4 @@ func ishex(c byte) bool {
 }
 
 //go:linkname requestQueryLimits github.com/metacubex/http.requestQueryLimits
-func requestQueryLimits(req *http.Request) url.QueryLimits
+func requestQueryLimits(req *http.Request) http.QueryLimits

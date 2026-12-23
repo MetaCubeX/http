@@ -3283,9 +3283,9 @@ type Server struct {
 	// QueryLimits sets limits on the size of URL query parameters
 	// parsed by Request methods such as Request.ParseQuery.
 	//
-	// If zero, default limits are used as defined by url.QueryLimits.
+	// If zero, default limits are used as defined by QueryLimits.
 	// The Request.ParseQueryWithLimits method overrides the server limits.
-	QueryLimits url.QueryLimits
+	QueryLimits QueryLimits
 
 	// PostFormLimits sets limits on the size of application/x-www-form-urlencoded
 	// forms parsed by Request methods such as Request.ParsePostForm.
@@ -3887,7 +3887,7 @@ func (s *Server) serveHTTP(rw ResponseWriter, req *Request, disableOptionsHandle
 	handler.ServeHTTP(rw, req)
 }
 
-func (s *Server) queryLimits() url.QueryLimits              { return s.QueryLimits }
+func (s *Server) queryLimits() QueryLimits                  { return s.QueryLimits }
 func (s *Server) postFormLimits() PostFormLimits            { return s.PostFormLimits }
 func (s *Server) multipartFormLimits() multipart.FormLimits { return s.MultipartFormLimits }
 func (s *Server) disableImplicitMultipartForm() bool        { return s.DisableImplicitMultipartForm }

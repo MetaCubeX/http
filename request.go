@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/ascii"
 	"github.com/metacubex/http/internal/mediatype"
 	"golang.org/x/exp/maps"
@@ -152,10 +153,10 @@ var reqWriteExcludeHeader = map[string]bool{
 //
 //	// Parse with default limit (both are equivalent):
 //	req.ParseQuery()
-//	req.ParseQueryWithLimits({})
+//	req.ParseQueryWithLimits(QueryLimits{})
 //
 //	// Parse with an explicit limit:
-//	req.ParseQueryWithLimits({
+//	req.ParseQueryWithLimits(QueryLimits{
 //		MaxValueCount: 100,
 //	})
 //
@@ -416,7 +417,7 @@ type Request struct {
 	// server is the server that received the request, for server requests.
 	// This is an interface to avoid client-only programs linking in the HTTP server.
 	server interface {
-		queryLimits() url.QueryLimits
+		queryLimits() QueryLimits
 		postFormLimits() PostFormLimits
 		multipartFormLimits() multipart.FormLimits
 		disableImplicitMultipartForm() bool
@@ -1392,6 +1393,9 @@ func maybeParsePostForm(r *Request) (vs url.Values, err error) {
 	return parsePostForm(r, limits)
 }
 
+// QueryLimits controls the number of parsed URL query parameter values.
+type QueryLimits = internal.QueryLimits
+
 // PostFormLimits sets limits on the size of parsed application/x-www-form-urlencoded forms.
 type PostFormLimits struct {
 	// MaxMemory controls the maximum size of the form body.
@@ -1434,7 +1438,7 @@ func parsePostForm(r *Request, limits PostFormLimits) (vs url.Values, err error)
 	if int64(len(b)) > maxMemory {
 		return nil, errors.New("http: POST too large")
 	}
-	return url.ParseQueryWithLimits(string(b), {MaxValueCount: limits.MaxValueCount})
+	return internal.ParseQueryWithLimits(string(b), QueryLimits{MaxValueCount: limits.MaxValueCount})
 }
 
 // ParseForm populates r.Query, r.Form, and r.PostForm.
@@ -1494,7 +1498,7 @@ func (r *Request) ParseForm() error {
 // on the size of parsed queries.
 // [Request.ParseQueryWithLimits] may be used to specify explicit limits.
 func (r *Request) ParseQuery() error {
-	return r.ParseQueryWithLimits({})
+	return r.ParseQueryWithLimits(QueryLimits{})
 }
 
 // ParseQueryWithLimits is like [Request.ParseQuery],
@@ -1503,7 +1507,7 @@ func (r *Request) ParseQuery() error {
 // Zero values in the limits parameter select default limits.
 // For server requests, the default limits are specified by
 // the [Server.QueryLimits] field.
-func (r *Request) ParseQueryWithLimits(limits url.QueryLimits) error {
+func (r *Request) ParseQueryWithLimits(limits QueryLimits) error {
 	if r.Query != nil {
 		return nil
 	}
@@ -1518,7 +1522,7 @@ func (r *Request) ParseQueryWithLimits(limits url.QueryLimits) error {
 		rawQuery = r.URL.RawQuery
 	}
 	var err error
-	r.Query, err = url.ParseQueryWithLimits(rawQuery, limits)
+	r.Query, err = internal.ParseQueryWithLimits(rawQuery, limits)
 	return err
 }
 
@@ -1907,9 +1911,9 @@ func parseContentType(h Header, paramset []mediatype.Param) (mtype string, err e
 // requestQueryLimits lets ReverseProxy get at the query limits.
 //
 //go:linkname requestQueryLimits
-func requestQueryLimits(r *Request) url.QueryLimits {
+func requestQueryLimits(r *Request) QueryLimits {
 	if r.server != nil {
 		return r.server.queryLimits()
 	}
-	return {}
+	return QueryLimits{}
 }

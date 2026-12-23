@@ -178,7 +178,9 @@ func testClientConnReserveParallel(t *testing.T, mode testMode) {
 	available := cc.Available()
 	const extra = 2
 	for range available + extra {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			err := cc.Reserve()
 			mu.Lock()
 			defer mu.Unlock()
@@ -187,7 +189,7 @@ func testClientConnReserveParallel(t *testing.T, mode testMode) {
 			} else {
 				failure++
 			}
-		})
+		}()
 	}
 	wg.Wait()
 

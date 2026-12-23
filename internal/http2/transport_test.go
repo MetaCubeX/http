@@ -3089,7 +3089,9 @@ func TestTransportPingWriteBlocks(t *testing.T) {
 	defer wg.Wait()
 	tr.Dial = func(network, addr string) (net.Conn, error) {
 		s, c := net.Pipe() // unbuffered, unlike a TCP conn
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			srv := tls.Server(s, testServerTLSConfig)
 			if err := srv.Handshake(); err != nil {
 				t.Error(err)
@@ -3100,7 +3102,7 @@ func TestTransportPingWriteBlocks(t *testing.T) {
 			// and never get to the point of sending a PING.
 			var buf [1024]byte
 			s.Read(buf[:])
-		})
+		}()
 		return c, nil
 	}
 	tr.HTTP2.PingTimeout = 1 * time.Millisecond
@@ -4334,7 +4336,9 @@ func testTransportBodyRewindRace(t *testing.T) {
 			t.Fatalf("unexpected new request error: %v", err)
 		}
 
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			defer done.Add(1)
 			res, err := client.Do(req)
 			if err != nil {
@@ -4345,7 +4349,7 @@ func testTransportBodyRewindRace(t *testing.T) {
 			if got, want := res.StatusCode, 200; got != want {
 				t.Errorf("res.StatusCode = %v, want %v", got, want)
 			}
-		})
+		}()
 	}
 
 	// Retried requests will trigger backoff, so wait for everything to complete
@@ -4545,7 +4549,9 @@ func TestTransportFrameBufferReuse(t *testing.T) {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	for range 10 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			req, err := http.NewRequest("POST", ts.URL, strings.NewReader(filler))
 			if err != nil {
 				t.Error(err)
@@ -4565,7 +4571,7 @@ func TestTransportFrameBufferReuse(t *testing.T) {
 			if res != nil && res.Body != nil {
 				res.Body.Close()
 			}
-		})
+		}()
 	}
 
 }

@@ -534,7 +534,9 @@ func testTransportNotReadToEndConnectionReuse(t *testing.T, mode testMode) {
 
 			var wg sync.WaitGroup
 			for range 10 {
-				wg.Go(func() {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
 					method := http.MethodGet
 					if tc.headRequest {
 						method = http.MethodHead
@@ -542,11 +544,15 @@ func testTransportNotReadToEndConnectionReuse(t *testing.T, mode testMode) {
 					ctx, cancel := context.WithCancel(context.Background())
 					req, err := http.NewRequestWithContext(ctx, method, ts.URL, nil)
 					if err != nil {
-						log.Fatal(err)
+						cancel()
+						t.Error(err)
+						return
 					}
 					resp, err := ts.Client().Do(req)
 					if err != nil {
-						t.Fatal(err)
+						cancel()
+						t.Error(err)
+						return
 					}
 					if resp.StatusCode != http.StatusOK {
 						t.Errorf("expected HTTP 200, got: %v", resp.StatusCode)
@@ -558,7 +564,7 @@ func testTransportNotReadToEndConnectionReuse(t *testing.T, mode testMode) {
 					if n, err := resp.Body.Read([]byte{}); n != 0 || err == nil {
 						t.Errorf("read after body has been closed should not succeed, but read %v byte with %v error", n, err)
 					}
-				})
+				}()
 				time.Sleep(tc.timeBetweenReqs)
 				synctest.Wait()
 			}
@@ -7659,15 +7665,17 @@ func testIssue61474(t *testing.T, mode testMode) {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	for range 100000 {
-		wg.Go(func() {
-			ctx, cancel := context.WithTimeout(t.Context(), 1*time.Millisecond)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			ctx, cancel := context.WithTimeout(synctest.Context(t), 1*time.Millisecond)
 			defer cancel()
 			req, _ := NewRequestWithContext(ctx, "GET", cst.ts.URL, nil)
 			resp, err := cst.c.Do(req)
 			if err == nil {
 				resp.Body.Close()
 			}
-		})
+		}()
 	}
 }
 

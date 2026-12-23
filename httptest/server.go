@@ -407,9 +407,8 @@ func (s *Server) StartTLS() {
 		// This path is only used by net/http tests.
 		s.URL = "https://" + s.Listener.Addr().String()
 		s.Config.TLSConfig = s.TLS
-		s.wg.Go(func() {
-			s.Config.ServeTLS(s.Listener, "", "")
-		})
+		s.wg.Add(1)
+		go func() { defer s.wg.Done(); s.Config.ServeTLS(s.Listener, "", "") }()
 		return
 	}
 	dialer := net.Dialer{}

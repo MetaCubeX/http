@@ -1261,7 +1261,9 @@ func testTransportDiscardsUnneededConns(t *testing.T, mode testMode) {
 
 	var wg sync.WaitGroup
 	for range 10 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			resp, err := cst.c.Get(cst.ts.URL)
 			if err != nil {
 				t.Errorf("Get: %v", err)
@@ -1271,7 +1273,7 @@ func testTransportDiscardsUnneededConns(t *testing.T, mode testMode) {
 			if err != nil {
 				t.Error(err)
 			}
-		})
+		}()
 	}
 	wg.Wait()
 

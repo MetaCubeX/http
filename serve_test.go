@@ -5319,9 +5319,11 @@ func testServerRequestContextCancel_ConnClose(t *testing.T, mode testMode) {
 		t.Fatal(err)
 	}
 	var wg sync.WaitGroup
-	wg.Go(func() {
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
 		cc.RoundTrip(req)
-	})
+	}()
 	defer wg.Wait()
 
 	<-inHandler
@@ -7233,9 +7235,11 @@ func TestServerMaxBytesHeaderRace(t *testing.T) {
 			// is closed after this response. In doing so, it will set
 			// "Connection: close" header. This must not race with any header
 			// that are explicitly set by the handler.
-			wg.Go(func() {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
 				io.ReadAll(r.Body)
-			})
+			}()
 			w.Header().Set("X-Test", "1")
 			w.WriteHeader(413)
 		}), 4))
@@ -7600,8 +7604,10 @@ func TestServer1xxExpect100ContinueRace(t *testing.T) {
 			defer wg.Wait()
 			// Sending non-final informational statuses should not race with
 			// the automatically sent status 100 when the request body is read.
-			wg.Go(func() { w.WriteHeader(StatusProcessing) })
-			wg.Go(func() { w.WriteHeader(StatusEarlyHints) })
+			wg.Add(1)
+			go func() { defer wg.Done(); w.WriteHeader(StatusProcessing) }()
+			wg.Add(1)
+			go func() { defer wg.Done(); w.WriteHeader(StatusEarlyHints) }()
 			io.ReadAll(r.Body)
 		}))
 		req, _ := NewRequest("POST", cst.ts.URL, strings.NewReader("hello"))

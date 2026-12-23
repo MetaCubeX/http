@@ -11,8 +11,8 @@ import (
 	"crypto/tls"
 	"errors"
 	"github.com/metacubex/http"
+	"golang.org/x/exp/slices"
 	"net"
-	"slices"
 	"sync"
 	"time"
 )

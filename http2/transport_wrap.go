@@ -12,9 +12,9 @@ import (
 	"errors"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptrace"
+	"golang.org/x/exp/slices"
 	"math"
 	"net"
-	"slices"
 	"sync"
 	"time"
 )

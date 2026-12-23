@@ -9,9 +9,9 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"golang.org/x/exp/slices"
 	"io"
 	"log"
-	"slices"
 	"strings"
 	"sync"
 

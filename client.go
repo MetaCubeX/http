@@ -377,12 +377,15 @@ func setRequestCancel(req *Request, rt RoundTripper, deadline time.Time) (stopTi
 	req.Cancel = cancel
 
 	stopTimerCh := make(chan struct{})
-	stopTimer = sync.OnceFunc(func() {
-		close(stopTimerCh)
-		if cancelCtx != nil {
-			cancelCtx()
-		}
-	})
+	var once sync.Once
+	stopTimer = func() {
+		once.Do(func() {
+			close(stopTimerCh)
+			if cancelCtx != nil {
+				cancelCtx()
+			}
+		})
+	}
 
 	timer := time.NewTimer(time.Until(deadline))
 	var timedOut atomic.Bool

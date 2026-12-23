@@ -1133,7 +1133,7 @@ func TestMetaFrameHeader(t *testing.T) {
 	// bytes by our accounting since we add 32 bytes for each entry in
 	// Request.Trailer.
 	var trailerNames []string
-	for i := range 20 {
+	for i := 0; i < 20; i++ {
 		trailerNames = append(trailerNames, fmt.Sprintf("x-trailer-%d", i))
 	}
 	trailerDecl := strings.Join(trailerNames, ",")

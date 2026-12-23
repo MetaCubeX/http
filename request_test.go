@@ -1949,12 +1949,6 @@ func runFileAndServerBenchmarks(b *testing.B, mode testMode, f *os.File, n int64
 	}
 }
 
-func TestErrNotSupported(t *testing.T) {
-	if !errors.Is(ErrNotSupported, errors.ErrUnsupported) {
-		t.Error("errors.Is(ErrNotSupported, errors.ErrUnsupported) failed")
-	}
-}
-
 func TestPathValueNoMatch(t *testing.T) {
 	// Check that PathValue and SetPathValue work on a Request that was never matched.
 	var r Request

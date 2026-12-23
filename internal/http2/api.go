@@ -7,7 +7,6 @@ package http2
 import (
 	"context"
 	"crypto/tls"
-	"errors"
 	"github.com/metacubex/http/internal"
 	"io"
 	"log"
@@ -33,7 +32,7 @@ var (
 var (
 	ErrAbortHandler    = internal.ErrAbortHandler
 	ErrBodyNotAllowed  = internal.ErrBodyNotAllowed
-	ErrNotSupported    = errors.ErrUnsupported
+	ErrNotSupported    = internal.ErrUnsupported
 	ErrSkipAltProtocol = internal.ErrSkipAltProtocol
 )
 

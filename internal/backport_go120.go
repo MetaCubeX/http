@@ -4,6 +4,7 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 )
@@ -55,3 +56,5 @@ func (withoutCancelCtx) Done() <-chan struct{} {
 func (withoutCancelCtx) Err() error {
 	return nil
 }
+
+var ErrUnsupported = errors.New("unsupported operation")

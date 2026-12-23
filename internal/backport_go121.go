@@ -4,7 +4,10 @@ package internal
 
 import (
 	"context"
+	"errors"
 )
 
 var AfterFunc = context.AfterFunc
 var WithoutCancel = context.WithoutCancel
+
+var ErrUnsupported = errors.ErrUnsupported

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/http/internal"
 	"io"
 	"net"
 	"net/url"
@@ -137,7 +138,7 @@ func (t *Transport) NewClientConn(ctx context.Context, scheme, address string) (
 	if t.h2Config != nil {
 		// Handle x/net/http2.Transport.NewClientConn passing us a net.Conn
 		// to create a ClientConn from.
-		if cc, err := t.http2NewClientConnFromContext(ctx); err != errors.ErrUnsupported {
+		if cc, err := t.http2NewClientConnFromContext(ctx); err != internal.ErrUnsupported {
 			return cc, err
 		}
 	}

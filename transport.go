@@ -1319,7 +1319,7 @@ func (t *Transport) dialConn(ctx context.Context, cm connectMethod, isClientConn
 		return err
 	}
 
-	if cc, err := t.http2ExternalDial(ctx, cm, isClientConn, internalStateHook); err != errors.ErrUnsupported {
+	if cc, err := t.http2ExternalDial(ctx, cm, isClientConn, internalStateHook); err != internal.ErrUnsupported {
 		if err != nil {
 			return nil, err
 		}
@@ -1507,7 +1507,7 @@ func (t *Transport) dialConn(ctx context.Context, cm connectMethod, isClientConn
 			if err == nil {
 				return cc, nil
 			}
-			if err != errors.ErrUnsupported {
+			if err != internal.ErrUnsupported {
 				return nil, err
 			}
 		}

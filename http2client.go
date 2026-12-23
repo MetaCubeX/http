@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/http2"
 	"net"
 	"time"
@@ -155,7 +156,7 @@ func http2RoundTrip(req *Request, rt func(*http2.ClientRequest) (*http2.ClientRe
 
 func (t *Transport) http2NewClientConn(nc net.Conn, isClientConn bool, internalStateHook func() error) (genericClientConn, error) {
 	if t.h2Transport == nil {
-		return nil, errors.ErrUnsupported
+		return nil, internal.ErrUnsupported
 	}
 	cc, err := t.h2Transport.NewClientConn(nc, isClientConn, internalStateHook)
 	if err != nil {
@@ -179,11 +180,11 @@ func (t *Transport) http2NewClientConn(nc net.Conn, isClientConn bool, internalS
 // (when present) and creating a *ClientConn from it.
 func (t *Transport) http2NewClientConnFromContext(ctx context.Context) (*ClientConn, error) {
 	if t.h2Config == nil {
-		return nil, errors.ErrUnsupported
+		return nil, internal.ErrUnsupported
 	}
 	nc := t.h2Config.ConnFromContext(ctx)
 	if nc == nil {
-		return nil, errors.ErrUnsupported
+		return nil, internal.ErrUnsupported
 	}
 	if t.h2Transport == nil {
 		return nil, errors.New("http: Transport does not support HTTP/2")
@@ -210,7 +211,7 @@ func (t *Transport) http2NewClientConnFromContext(ctx context.Context) (*ClientC
 // functions, and not any dial functions on the http.Transport.
 func (t *Transport) http2ExternalDial(ctx context.Context, cm connectMethod, isClientConn bool, internalStateHook func() error) (genericClientConn, error) {
 	if t.h2Config == nil {
-		return nil, errors.ErrUnsupported
+		return nil, internal.ErrUnsupported
 	}
 	nc, err := t.h2Config.DialFromContext(ctx, "tcp", cm.targetAddr)
 	if err != nil {

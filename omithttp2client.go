@@ -8,7 +8,7 @@ package http
 
 import (
 	"context"
-	"errors"
+	"github.com/metacubex/http/internal"
 	"net"
 	"time"
 )
@@ -23,13 +23,13 @@ const noHTTP2 = "no bundled HTTP/2" // should never see this
 func (t *Transport) configureHTTP2(protocols Protocols) {}
 func (t *Transport) registerHTTP2Config()               {}
 func (t *Transport) http2ExternalDial(ctx context.Context, cm connectMethod, isClientConn bool, internalStateHook func() error) (genericClientConn, error) {
-	return nil, errors.ErrUnsupported
+	return nil, internal.ErrUnsupported
 }
 func (t *Transport) http2NewClientConn(nc net.Conn, isClientConn bool, internalStateHook func() error) (genericClientConn, error) {
-	return nil, errors.ErrUnsupported
+	return nil, internal.ErrUnsupported
 }
 func (t *Transport) http2NewClientConnFromContext(ctx context.Context) (*ClientConn, error) {
-	return nil, errors.ErrUnsupported
+	return nil, internal.ErrUnsupported
 }
 
 type http2Transport struct{}

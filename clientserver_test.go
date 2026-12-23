@@ -1306,7 +1306,7 @@ func testTransportGCRequest(t *testing.T, mode testMode, body bool) {
 	(func() {
 		body := strings.NewReader("some body")
 		req, _ := NewRequest("POST", cst.ts.URL, body)
-		runtime.AddCleanup(req, func(v *atomic.Bool) { v.Store(true) }, &didGC)
+		runtime.SetFinalizer(req, func(*Request) { didGC.Store(true) })
 		res, err := cst.c.Do(req)
 		if err != nil {
 			t.Fatal(err)

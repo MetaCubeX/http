@@ -35,6 +35,8 @@ type clientConnPool struct {
 	mu   sync.Mutex
 	ents map[connectMethodKey]*poolEntry
 
+	conns map[*poolConn]struct{} // all connections counted by poolEntry.numConns
+
 	// lru is a list of idle connections, longest-idle at the front of the list.
 	lru intrusiveList[poolConn]
 
@@ -538,6 +540,7 @@ func (t *Transport) poolConnStateChangedLocked(pconn *poolConn) (closeErr error)
 		const accountedStates = poolConnIdle | poolConnActive | poolConnExclusive | poolConnAlt
 		ent.numConns -= oneIf(prevState.is(accountedStates))
 		ent.numConns += oneIf(newState.is(accountedStates))
+		t.pool.trackConnLocked(pconn, prevState.is(accountedStates), newState.is(accountedStates))
 
 		if pconn.cc.Proto() == 2 {
 			const sharedH2States = poolConnIdle | poolConnActive

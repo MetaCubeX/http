@@ -245,7 +245,8 @@ func (t *Transport) poolReconcileEntryLocked(ent *poolEntry) {
 		return
 	}
 	canGet := true
-	for waiter := range ent.waiters.all() {
+	for it := ent.waiters.all(); it.next != nil; {
+		waiter := it.take()
 		if canGet {
 			// Try fetching an idle conn.
 			pconn, info := t.poolTryGetForEntryLocked(ent, waiter.exclusive)
@@ -306,7 +307,8 @@ func (t *Transport) poolCanDialLocked(ent *poolEntry, exclusive bool) (canDial, 
 		return true, false
 	}
 	if ent.coalesceDials {
-		for dial := range ent.dials.all() {
+		for it := ent.dials.all(); it.next != nil; {
+			dial := it.take()
 			if !dial.exclusive {
 				// Coalese with this in-progress dial.
 				// (Note that we don't want to coalesce with an exclusive dial,
@@ -416,13 +418,15 @@ func (t *Transport) poolCloseIdleConnections() {
 	var toClose []*poolConn
 	t.withPoolLock(func() {
 		t.pool.closeIdle = true
-		for pconn := range t.pool.lru.all() {
+		for it := t.pool.lru.all(); it.next != nil; {
+			pconn := it.take()
 			toClose = append(toClose, pconn)
 		}
 		for _, ent := range t.pool.ents {
 			// Cancel dials in progress where the initiating request
 			// is no longer waiting.
-			for dial := range ent.dials.all() {
+			for it := ent.dials.all(); it.next != nil; {
+				dial := it.take()
 				if !ent.waiters.contains(dial) {
 					dial.dialCancel()
 				}
@@ -616,7 +620,8 @@ func (t *Transport) poolIdleTimeout() {
 			return
 		}
 		now := time.Now()
-		for pconn := range t.pool.lru.all() {
+		for it := t.pool.lru.all(); it.next != nil; {
+			pconn := it.take()
 			if expiry := pconn.idleAt.Add(timeout); expiry.After(now) {
 				break
 			}
@@ -724,7 +729,8 @@ func (t *Transport) poolTryGetForEntryLocked(ent *poolEntry, exclusive bool) (*p
 	if ent.altConn != nil {
 		return ent.altConn, {} // altConn will call GotConnInfo itself
 	}
-	for pconn := range ent.availableConns.backward() {
+	for it := ent.availableConns.backward(); it.next != nil; {
+		pconn := it.take()
 		// See whether this connection has been idle too long, considering
 		// only the wall time (the Round(0)), in case this is a laptop or VM
 		// coming out of suspend with previously cached idle connections.
@@ -794,7 +800,8 @@ func (t *Transport) poolDialForEntry(ctx context.Context, ent *poolEntry, waiter
 		}
 		if dialErr != nil && ctx.Err() == nil && ent.coalesceDials && !waiter.exclusive {
 			// Dialing failed. Deliver the error to waiters that coalesced with it.
-			for w := range ent.waiters.all() {
+			for it := ent.waiters.all(); it.next != nil; {
+				w := it.take()
 				if !w.dialed {
 					t.poolDeliverAndRemoveWaiterLocked(ent, w, nil, dialErr)
 				}

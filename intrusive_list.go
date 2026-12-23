@@ -4,8 +4,6 @@
 
 package http
 
-import "iter"
-
 // intrusiveList is an intrusive doubly-linked list.
 //
 // The list is circular: head.prev is the tail of the list.
@@ -62,38 +60,40 @@ func (list *intrusiveList[T]) remove(e *T) {
 	list.size--
 }
 
-func (list *intrusiveList[T]) all() iter.Seq[*T] {
-	return func(yield func(*T) bool) {
-		e := list.head
-		if e == nil {
-			return
-		}
-		for {
-			next := list.link(e).next
-			last := next == list.head
-			if !yield(e) || last {
-				return
-			}
-			e = next
-		}
-	}
+// Advance before returning the current element so callers may remove it.
+type listIter[T any] struct {
+	list    *intrusiveList[T]
+	next    *T
+	reverse bool
 }
 
-func (list *intrusiveList[T]) backward() iter.Seq[*T] {
-	return func(yield func(*T) bool) {
-		if list.head == nil {
-			return
+func (list *intrusiveList[T]) all() listIter[T] {
+	return listIter[T]{list: list, next: list.head}
+}
+
+func (list *intrusiveList[T]) backward() listIter[T] {
+	it := listIter[T]{list: list, reverse: true}
+	if list.head != nil {
+		it.next = list.link(list.head).prev
+	}
+	return it
+}
+
+func (it *listIter[T]) take() *T {
+	e := it.next
+	link := it.list.link(e)
+	if it.reverse {
+		it.next = link.prev
+		if e == it.list.head {
+			it.next = nil
 		}
-		e := list.link(list.head).prev
-		for {
-			prev := list.link(e).prev
-			last := e == list.head
-			if !yield(e) || last {
-				return
-			}
-			e = prev
+	} else {
+		it.next = link.next
+		if it.next == it.list.head {
+			it.next = nil
 		}
 	}
+	return e
 }
 
 func (list *intrusiveList[T]) contains(e *T) bool {

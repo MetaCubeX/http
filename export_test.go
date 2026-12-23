@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"net"
 	"net/url"
-	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -145,7 +144,10 @@ func (r *Request) ExportIsReplayable() bool { return r.isReplayable() }
 // on the Transport.
 func ExportCloseTransportConnsAbruptly(tr *Transport) {
 	tr.pool.mu.Lock()
-	pcs := slices.Collect(tr.pool.lru.all())
+	pcs := make([]*poolConn, 0, tr.pool.lru.size)
+	for it := tr.pool.lru.all(); it.next != nil; {
+		pcs = append(pcs, it.take())
+	}
 	tr.pool.mu.Unlock()
 	for _, pconn := range pcs {
 		if c := pconn.cc.NetConn(); c != nil {

@@ -8,7 +8,7 @@ import (
 	"bytes"
 	"errors"
 	"github.com/metacubex/http"
-	"internal/nettest"
+	"github.com/metacubex/http/internal/nettest"
 	"io"
 	"os"
 	"reflect"

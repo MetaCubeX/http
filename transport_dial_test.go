@@ -10,7 +10,7 @@ import (
 	"errors"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptrace"
-	"internal/nettest"
+	"github.com/metacubex/http/internal/nettest"
 	"io"
 	"net"
 	"strconv"

@@ -17,7 +17,7 @@ import (
 	"fmt"
 	"github.com/metacubex/http/httptrace"
 	"github.com/metacubex/http/internal/ascii"
-	"internal/mediatype"
+	"github.com/metacubex/http/internal/mediatype"
 	"io"
 	"maps"
 	"math"

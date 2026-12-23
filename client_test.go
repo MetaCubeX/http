@@ -9,7 +9,6 @@ package http_test
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 	"github.com/metacubex/http/cookiejar"
 	"github.com/metacubex/http/httptest"
 	"github.com/metacubex/http/internal/synctest"
+	"github.com/metacubex/tls"
 	"io"
 	"log"
 	"net"

@@ -13,10 +13,10 @@ package http2
 
 import (
 	"bufio"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/internal/godebug"
+	"github.com/metacubex/tls"
 	"golang.org/x/exp/slices"
 	"net"
 	"os"

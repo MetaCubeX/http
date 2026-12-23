@@ -19,10 +19,10 @@ package http2 // import "github.com/metacubex/http/http2"
 
 import (
 	"bufio"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"net"
 	"os"
 	"sort"

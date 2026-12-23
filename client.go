@@ -11,11 +11,11 @@ package http
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/internal/ascii"
+	"github.com/metacubex/tls"
 	"golang.org/x/exp/slices"
 	"io"
 	"log"

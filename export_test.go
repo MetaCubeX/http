@@ -9,8 +9,8 @@ package http
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
+	"github.com/metacubex/tls"
 	"net"
 	"net/url"
 	"sync"

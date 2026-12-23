@@ -5,10 +5,10 @@
 package http2
 
 import (
-	"crypto/tls"
 	"flag"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"golang.org/x/exp/slices"
 	"os"
 	"path/filepath"

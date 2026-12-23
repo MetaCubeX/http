@@ -12,10 +12,10 @@ package http2_test
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"io"
 	"net"
 	"reflect"

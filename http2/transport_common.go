@@ -6,10 +6,10 @@ package http2
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"log"
 	mathrand "math/rand"
 	"net"

@@ -9,11 +9,11 @@ package http
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"errors"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/http2"
 	"github.com/metacubex/http/internal/testcert"
+	"github.com/metacubex/tls"
 	"io"
 	"net"
 	"strings"

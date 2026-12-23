@@ -14,11 +14,11 @@ package http2_test
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptrace"
+	"github.com/metacubex/tls"
 	"io"
 	"net"
 	"slices"

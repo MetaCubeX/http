@@ -6,8 +6,8 @@ package httptest
 
 import (
 	"context"
-	"crypto/tls"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"io"
 	"net/url"
 	"reflect"

@@ -6,8 +6,8 @@ package http2
 
 import (
 	"context"
-	"crypto/tls"
 	"github.com/metacubex/http/internal"
+	"github.com/metacubex/tls"
 	"io"
 	"log"
 	"net"

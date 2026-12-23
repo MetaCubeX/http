@@ -8,7 +8,7 @@ package httptrace
 
 import (
 	"context"
-	"crypto/tls"
+	"github.com/metacubex/tls"
 	"net"
 	stdtrace "net/http/httptrace"
 	"net/textproto"

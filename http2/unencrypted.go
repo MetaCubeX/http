@@ -5,8 +5,8 @@
 package http2
 
 import (
-	"crypto/tls"
 	"errors"
+	"github.com/metacubex/tls"
 	"net"
 )
 

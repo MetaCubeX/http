@@ -1,7 +1,7 @@
 package http2_test
 
 import (
-	"crypto/tls"
+	"github.com/metacubex/tls"
 
 	"github.com/metacubex/http/internal/testcert"
 )

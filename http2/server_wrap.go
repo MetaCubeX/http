@@ -8,9 +8,9 @@ package http2
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"golang.org/x/exp/slices"
 	"net"
 	"sync"

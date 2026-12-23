@@ -8,10 +8,10 @@ package http
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"github.com/metacubex/http/internal"
 	"github.com/metacubex/http/internal/http2"
+	"github.com/metacubex/tls"
 	"net"
 	"time"
 

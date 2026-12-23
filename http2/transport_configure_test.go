@@ -5,9 +5,9 @@
 package http2_test
 
 import (
-	"crypto/tls"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/tls"
 	"io"
 	"testing"
 

@@ -6,10 +6,10 @@ package h2c
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/tls"
 	"io"
 	"log"
 	"net"

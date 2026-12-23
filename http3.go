@@ -6,7 +6,7 @@ package http
 
 import (
 	"context"
-	"crypto/tls"
+	"github.com/metacubex/tls"
 	"net"
 	"net/url"
 )

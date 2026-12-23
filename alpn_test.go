@@ -7,11 +7,11 @@ package http_test
 import (
 	"bufio"
 	"bytes"
-	"crypto/tls"
 	"crypto/x509"
 	"fmt"
 	. "github.com/metacubex/http"
 	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/tls"
 	"io"
 	"strings"
 	"testing"

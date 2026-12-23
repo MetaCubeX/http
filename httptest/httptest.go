@@ -9,8 +9,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"crypto/tls"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"io"
 	"strings"
 )

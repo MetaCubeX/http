@@ -8,9 +8,9 @@ package http2_test
 
 import (
 	"bytes"
-	"crypto/tls"
 	"flag"
 	"github.com/metacubex/http"
+	"github.com/metacubex/tls"
 	"io"
 	"log"
 	"net"

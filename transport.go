@@ -12,7 +12,6 @@ package http
 import (
 	"bufio"
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"github.com/metacubex/http/httptrace"
@@ -20,6 +19,7 @@ import (
 	"github.com/metacubex/http/internal/ascii"
 	"github.com/metacubex/http/internal/godebug"
 	"github.com/metacubex/http/internal/httpcommon"
+	"github.com/metacubex/tls"
 	"golang.org/x/exp/maps"
 	"io"
 	"log"

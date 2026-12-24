@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 // Protocols is a set of HTTP protocols.

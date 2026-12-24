@@ -38,7 +38,7 @@ import (
 	. "github.com/metacubex/http/internal/http2"
 	"github.com/metacubex/http/internal/testcert"
 
-	"golang.org/x/net/http2/hpack"
+	"github.com/metacubex/http/http2/hpack"
 )
 
 var stderrVerbose = flag.Bool("stderr_verbose", false, "Mirror verbosity to stderr, unbuffered")

@@ -15,9 +15,9 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/metacubex/http/http2/hpack"
+	"github.com/metacubex/http/httpguts"
 	"github.com/metacubex/http/internal/httpsfv"
-	"golang.org/x/net/http/httpguts"
-	"golang.org/x/net/http2/hpack"
 )
 
 const frameHeaderLen = 9

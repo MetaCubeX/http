@@ -29,8 +29,8 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/net/http/httpguts"
-	"golang.org/x/net/http2/hpack"
+	"github.com/metacubex/http/http2/hpack"
+	"github.com/metacubex/http/httpguts"
 )
 
 const (

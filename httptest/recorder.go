@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 // ResponseRecorder is an implementation of [http.ResponseWriter] that

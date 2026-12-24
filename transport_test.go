@@ -48,7 +48,7 @@ import (
 	"testing/iotest"
 	"time"
 
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 // TODO: test 5 pipelined requests with responses: 1) OK, 2) OK, Connection: Close

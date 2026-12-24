@@ -18,7 +18,7 @@ import (
 
 	. "github.com/metacubex/http/internal/http2"
 
-	"golang.org/x/net/http2/hpack"
+	"github.com/metacubex/http/http2/hpack"
 )
 
 type testConnFramer struct {

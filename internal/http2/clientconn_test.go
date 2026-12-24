@@ -25,7 +25,7 @@ import (
 	"testing"
 	_ "unsafe" // for go:linkname
 
-	"golang.org/x/net/http2/hpack"
+	"github.com/metacubex/http/http2/hpack"
 )
 
 // TestTestClientConn demonstrates usage of testClientConn.

@@ -19,7 +19,7 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 var respExcludeHeader = map[string]bool{

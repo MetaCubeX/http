@@ -27,8 +27,8 @@ import (
 	"time"
 
 	. "github.com/metacubex/http/http2"
+	"github.com/metacubex/http/http2/hpack"
 	"github.com/metacubex/http/internal/gate"
-	"golang.org/x/net/http2/hpack"
 )
 
 // TestTestClientConn demonstrates usage of testClientConn.

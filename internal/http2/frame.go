@@ -18,9 +18,9 @@ import (
 
 	"github.com/metacubex/http/internal/httpsfv"
 
-	"golang.org/x/net/http2/hpack"
+	"github.com/metacubex/http/http2/hpack"
 
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 const frameHeaderLen = 9

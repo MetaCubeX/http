@@ -42,7 +42,7 @@ import (
 	"strings"
 
 	"github.com/metacubex/http/http2"
-	"golang.org/x/net/http/httpguts"
+	"github.com/metacubex/http/httpguts"
 )
 
 var (

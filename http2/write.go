@@ -11,9 +11,9 @@ import (
 	"log"
 	"net/url"
 
+	"github.com/metacubex/http/http2/hpack"
+	"github.com/metacubex/http/httpguts"
 	"github.com/metacubex/http/internal/httpcommon"
-	"golang.org/x/net/http/httpguts"
-	"golang.org/x/net/http2/hpack"
 )
 
 // writeFramer is implemented by any type that is used to write frames.

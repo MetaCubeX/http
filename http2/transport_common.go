@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"golang.org/x/net/idna"
+	"github.com/metacubex/x-text/idna"
 )
 
 // ConfigureTransport configures a net/http HTTP/1 Transport to use HTTP/2.

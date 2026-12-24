@@ -34,8 +34,8 @@ import (
 	"time"
 	_ "unsafe"
 
-	"golang.org/x/net/http/httpguts"
-	"golang.org/x/net/http/httpproxy"
+	"github.com/metacubex/http/httpguts"
+	"github.com/metacubex/http/httpproxy"
 )
 
 // DefaultTransport is the default implementation of [Transport] and is

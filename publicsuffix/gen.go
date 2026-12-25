@@ -21,7 +21,6 @@ package main
 import (
 	"bufio"
 	"bytes"
-	"cmp"
 	"encoding/binary"
 	"flag"
 	"fmt"
@@ -29,11 +28,11 @@ import (
 	"io"
 	"os"
 	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/metacubex/http"
 	"github.com/metacubex/x-text/idna"
+	"golang.org/x/exp/slices"
 )
 
 const (
@@ -237,7 +236,12 @@ func main1() error {
 		if offset < 0 {
 			return fmt.Errorf("internal error: could not find %q in text %q", label, combinedText)
 		}
-		maxTextOffset, maxTextLength = max(maxTextOffset, offset), max(maxTextLength, length)
+		if offset > maxTextOffset {
+			maxTextOffset = offset
+		}
+		if length > maxTextLength {
+			maxTextLength = length
+		}
 		if offset >= 1<<nodesBitsTextOffset {
 			return fmt.Errorf("text offset %d is too large, or nodeBitsTextOffset is too small", offset)
 		}
@@ -523,14 +527,21 @@ func assignIndexes(n *node) error {
 		}
 
 		// Assign childrenIndex.
-		maxChildren = max(maxChildren, len(childrenEncoding))
+		if len(childrenEncoding) > maxChildren {
+			maxChildren = len(childrenEncoding)
+		}
 		if len(childrenEncoding) >= 1<<nodesBitsChildren {
 			return fmt.Errorf("children table size %d is too large, or nodeBitsChildren is too small", len(childrenEncoding))
 		}
 		n.childrenIndex = len(childrenEncoding)
 		lo := uint32(n.firstChild)
 		hi := lo + uint32(len(n.children))
-		maxLo, maxHi = max(maxLo, lo), max(maxHi, hi)
+		if lo > maxLo {
+			maxLo = lo
+		}
+		if hi > maxHi {
+			maxHi = hi
+		}
 		if lo >= 1<<childrenBitsLo {
 			return fmt.Errorf("children lo %d is too large, or childrenBitsLo is too small", lo)
 		}
@@ -576,7 +587,7 @@ func combineText(labelsList []string) string {
 }
 
 func byLength(a, b string) int {
-	return cmp.Compare(len(a), len(b))
+	return len(a) - len(b)
 }
 
 // removeSubstrings returns a copy of its input with any strings removed

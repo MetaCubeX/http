@@ -27,13 +27,13 @@ import (
 	"fmt"
 	"go/format"
 	"io"
-	"net/http"
 	"os"
 	"regexp"
 	"slices"
 	"strings"
 
-	"golang.org/x/net/idna"
+	"github.com/metacubex/http"
+	"github.com/metacubex/x-text/idna"
 )
 
 const (

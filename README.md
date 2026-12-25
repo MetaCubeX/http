@@ -12,6 +12,9 @@ https://github.com/golang/net/tree/65c284c7f939c05cc59a39ffb1ce2d420c74c273/http
 export `golang.org/x/net/http/httpguts` and `golang.org/x/net/http/httpproxy` from:
 https://github.com/golang/net/tree/65c284c7f939c05cc59a39ffb1ce2d420c74c273/http
 
+export `golang.org/x/net/publicsuffix` from:
+https://github.com/golang/net/tree/65c284c7f939c05cc59a39ffb1ce2d420c74c273/publicsuffix
+
 special modify:
 - add TLSConn interface and not depend on *tls.Conn type
     ```Go

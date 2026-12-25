@@ -9,6 +9,7 @@ import (
 	"github.com/metacubex/http"
 	"github.com/metacubex/http/cookiejar"
 	"github.com/metacubex/http/httptest"
+	"github.com/metacubex/http/publicsuffix"
 	"log"
 	"net/url"
 )
@@ -30,7 +31,6 @@ func ExampleNew() {
 		log.Fatal(err)
 	}
 
-	// All users of cookiejar should import "golang.org/x/net/publicsuffix"
 	jar, err := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 	if err != nil {
 		log.Fatal(err)

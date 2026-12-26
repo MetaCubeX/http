@@ -36,3 +36,4 @@ special modify:
 - net/http: fix Server's UnencryptedHTTP2 does not work TLS without ALPN | https://go-review.googlesource.com/c/go/+/775734
 - net/http: fix Transport's UnencryptedHTTP2 does not work TLS without ALPN | https://go-review.googlesource.com/c/go/+/776240
 - prevent HTTP/2 read loops from mistaking an underlying reader's StreamError for a stream error parsed on the current connection | https://github.com/golang/go/issues/80567
+- set a deadline for HTTP/1 background reads on wrapped connections

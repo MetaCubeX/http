@@ -730,6 +730,10 @@ func (cr *connReader) releaseConn() {
 	cr.conn = nil
 }
 
+// farFuture is a fixed deadline computed at package initialization.
+// Some stream wrappers need a nonzero deadline to interrupt a read.
+var farFuture = time.Now().Add(100 * 365 * 24 * time.Hour)
+
 func (cr *connReader) startBackgroundRead() {
 	cr.lock()
 	defer cr.unlock()
@@ -740,13 +744,17 @@ func (cr *connReader) startBackgroundRead() {
 		return
 	}
 	cr.inRead = true
-	cr.rwc.SetReadDeadline(time.Time{})
+	cr.rwc.SetReadDeadline(farFuture)
 	go cr.backgroundRead()
 }
 
 func (cr *connReader) backgroundRead() {
 	n, err := cr.rwc.Read(cr.byteBuf[:])
 	cr.lock()
+	if !cr.aborted {
+		// abortPendingRead only clears the deadline when it interrupted us.
+		cr.rwc.SetReadDeadline(time.Time{})
+	}
 	if n == 1 {
 		cr.hasByte = true
 		// We were past the end of the previous request's body already

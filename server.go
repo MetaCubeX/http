@@ -328,7 +328,8 @@ func (c *conn) hijackLocked() (rwc net.Conn, buf *bufio.ReadWriter, err error) {
 
 	c.hijackedv = true
 	rwc = c.rwc
-	rwc.SetDeadline(time.Time{})
+	rwc.SetReadDeadline(time.Time{})
+	rwc.SetWriteDeadline(time.Time{})
 
 	if c.r.hasByte {
 		if _, err := c.bufr.Peek(c.bufr.Buffered() + 1); err != nil {

@@ -781,7 +781,7 @@ func (cr *connReader) backgroundRead() {
 		// context, but that's kinda why HTTP/1.x pipelining died
 		// anyway.
 	}
-	if ne, ok := err.(net.Error); ok && cr.aborted && ne.Timeout() {
+	if cr.aborted && isNetTimeoutError(err) {
 		// Ignore this error. It's the expected error from
 		// another goroutine calling abortPendingRead.
 	} else if err != nil {
@@ -864,6 +864,10 @@ func (cr *connReader) hitReadLimit() bool        { return cr.remain <= 0 }
 // timeout errors that don't wrap os.ErrDeadlineExceeded as net package
 // connections have since Go 1.15.
 func isNetTimeoutError(err error) bool {
+	// Avoid allocating an errors.As target for the common case.
+	if ne, ok := err.(net.Error); ok {
+		return ne.Timeout()
+	}
 	var ne net.Error
 	return errors.As(err, &ne) && ne.Timeout()
 }

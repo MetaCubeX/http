@@ -38,3 +38,4 @@ special modify:
 - prevent HTTP/2 read loops from mistaking an underlying reader's StreamError for a stream error parsed on the current connection | https://github.com/golang/go/issues/80567
 - set a deadline for HTTP/1 background reads on wrapped connections
 - clear read and write deadlines separately on Hijack
+- fix HTTP/1 background reads treating wrapped timeouts as connection errors
